@@ -4,6 +4,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ToastProvider } from "@/components/toast";
 import { NavigationProgress } from "@/components/navigation-progress";
+import { PwaServiceWorkerRegister } from "@/components/pwa/install-app-prompt";
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -31,17 +32,30 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#1D4ED8" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B1220" },
+  ],
 };
 
 export const metadata: Metadata = {
   title: "DataPlaza — Mobile Data & Reseller Hub",
   description:
     "Order MTN, Telecel, and AirtelTigo data bundles in Ghana, send bulk orders, and run your own branded data storefront.",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "DataPlaza",
+    statusBarStyle: "black-translucent",
+  },
   icons: {
     icon: [
       { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
     apple: [
+      { url: "/apple-icon.png", sizes: "180x180", type: "image/png" },
       { url: "/icon.svg", type: "image/svg+xml" },
     ],
   },
@@ -58,6 +72,7 @@ export default function RootLayout({
     >
       <body className="min-h-screen overflow-x-clip font-sans antialiased">
         <NavigationProgress />
+        <PwaServiceWorkerRegister />
         <ThemeProvider>
           <ToastProvider>{children}</ToastProvider>
         </ThemeProvider>

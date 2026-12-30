@@ -9,6 +9,7 @@ import { BrandLogo } from "@/components/brand-logo";
 import { ThemeToggle } from "@/components/app-nav";
 import { GuestBuyNow, type PublicBundlePackage } from "@/components/home/guest-buy-now";
 import { GuestTrackOrder } from "@/components/home/guest-track-order";
+import { InstallAppButton, InstallAppBanner } from "@/components/pwa/install-app-prompt";
 import {
   Activity,
   ArrowRight,
@@ -141,6 +142,7 @@ export default async function HomePage() {
           </nav>
 
           <div className="flex items-center gap-1.5 sm:gap-2.5">
+            <InstallAppButton label="Install" className="hidden xs:inline-flex" />
             <Link
               href="/login"
               className="inline-flex items-center rounded-lg px-3 py-2 text-xs font-semibold text-[#4F5D78] dark:text-[#8F9EBC] hover:text-[#0B1220] dark:hover:text-[#F1F5FF] hover:bg-[#EAEEF7] dark:hover:bg-[#161D31] transition-colors"
@@ -523,6 +525,8 @@ export default async function HomePage() {
           </div>
         </div>
       </footer>
+
+      <InstallAppBanner />
     </div>
   );
 }
