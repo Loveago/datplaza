@@ -280,7 +280,7 @@ export function InstallAppButton({
  * Persistent floating Install App popup on the home page.
  * Shows on Android, iOS, and Desktop until installed (collapsible into a small floating pill).
  */
-export function InstallAppBanner() {
+export function InstallAppBanner({ className }: { className?: string } = {}) {
   const { mounted, installed, platform, canNativePrompt, triggerInstall } = useInstallPrompt();
   const [guideOpen, setGuideOpen] = React.useState(false);
   const [minimized, setMinimized] = React.useState(false);
@@ -301,7 +301,10 @@ export function InstallAppBanner() {
           type="button"
           onClick={() => setMinimized(false)}
           aria-label="Open Install DataPlazaGH App prompt"
-          className="fixed bottom-4 right-4 z-50 inline-flex items-center gap-2 rounded-full border border-[#242E47] bg-[#0B1220] px-3.5 py-2.5 text-xs font-semibold text-white shadow-xl hover:bg-[#161D31] transition-colors cursor-pointer"
+          className={cn(
+            "fixed bottom-4 right-4 z-50 inline-flex items-center gap-2 rounded-full border border-[#242E47] bg-[#0B1220] px-3.5 py-2.5 text-xs font-semibold text-white shadow-xl hover:bg-[#161D31] transition-colors cursor-pointer",
+            className
+          )}
         >
           <span className="h-2 w-2 rounded-full bg-[#FF4F17] animate-pulse" />
           <Smartphone className="h-3.5 w-3.5 text-[#60A5FA]" />
@@ -318,7 +321,12 @@ export function InstallAppBanner() {
 
   return (
     <>
-      <div className="fixed inset-x-3 bottom-3 sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-[370px] z-50 rounded-xl border border-[#242E47] bg-[#0B1220] text-[#F1F5FF] shadow-2xl overflow-hidden">
+      <div
+        className={cn(
+          "fixed inset-x-3 bottom-3 sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-[370px] z-50 rounded-xl border border-[#242E47] bg-[#0B1220] text-[#F1F5FF] shadow-2xl overflow-hidden",
+          className
+        )}
+      >
         <div className="h-1 w-full bg-gradient-to-r from-[#1D4ED8] via-[#3B82F6] to-[#FF4F17]" />
         <div className="p-4 flex items-start gap-3">
           <BrandMark size="md" variant="dark" />

@@ -36,6 +36,7 @@ import { AnnouncementBar } from "@/components/announcement-bar";
 import { PopupAnnouncementModal, type PopupAnnouncementData } from "@/components/popup-announcement-modal";
 import { UserWalkthrough, TourLauncherButton } from "@/components/onboarding/user-walkthrough";
 import { SystemChatWidget } from "@/components/chat/system-chat-widget";
+import { InstallAppButton, InstallAppBanner } from "@/components/pwa/install-app-prompt";
 import { cn } from "@/lib/utils";
 import { formatGHS } from "@/lib/types";
 import type { AuthUser } from "@/lib/types";
@@ -193,6 +194,9 @@ export function BundlePortalShell({ user, announcement, offlineNotice, popupAnno
                 <span>Top Up</span>
               </Link>
             </div>
+
+            {/* Install App Button (auto-hides once installed) */}
+            <InstallAppButton label="Install" className="hidden sm:inline-flex" />
 
             {/* Interactive Tour Launcher (Desktop) */}
             <TourLauncherButton className="hidden lg:flex" />
@@ -635,6 +639,9 @@ export function BundlePortalShell({ user, announcement, offlineNotice, popupAnno
 
       {/* Interactive Page-by-Page Walkthrough Tour */}
       <UserWalkthrough userName={user.name} />
+
+      {/* Persistent Install App Prompt (auto-hides once installed) */}
+      <InstallAppBanner className="bottom-20 lg:bottom-5 sm:bottom-5" />
     </div>
   );
 }
