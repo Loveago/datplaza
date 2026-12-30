@@ -190,7 +190,7 @@ export default function AffiliateDashboardPage() {
   }, []);
 
   const affiliateUrl = overview?.affiliateCode
-    ? `https://agent.dollargh.net/${overview.affiliateCode}`
+    ? `https://${process.env.NEXT_PUBLIC_AGENT_DOMAIN || "agent.up2ubundles.store"}/${overview.affiliateCode}`
     : "";
 
   const handleCopyLink = () => {

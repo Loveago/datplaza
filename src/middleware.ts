@@ -19,7 +19,7 @@ import { cleanDomain } from "@/lib/storefront-utils";
 
 const STOREFRONT_DOMAIN = cleanDomain(
   process.env.STOREFRONT_DOMAIN || process.env.NEXT_PUBLIC_STOREFRONT_DOMAIN,
-  "dollargh.net"
+  "up2ubundles.store"
 );
 const BUYDATA_DOMAIN = cleanDomain(
   process.env.BUYDATA_DOMAIN || process.env.NEXT_PUBLIC_BUYDATA_DOMAIN,
@@ -27,11 +27,11 @@ const BUYDATA_DOMAIN = cleanDomain(
 );
 const AGENT_DOMAIN = cleanDomain(
   process.env.AGENT_DOMAIN || process.env.NEXT_PUBLIC_AGENT_DOMAIN,
-  "agent.dollargh.net"
+  "agent.up2ubundles.store"
 );
 const VERIFY_DOMAIN = cleanDomain(
   process.env.VERIFY_DOMAIN || process.env.NEXT_PUBLIC_VERIFY_DOMAIN,
-  "verify.dollargh.net"
+  "verify.up2ubundles.store"
 );
 const MAIN_DOMAIN = cleanDomain(
   process.env.MAIN_DOMAIN || process.env.NEXT_PUBLIC_MAIN_DOMAIN,

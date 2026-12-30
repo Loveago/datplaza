@@ -68,7 +68,7 @@ export default async function DashboardLayout({
     .replace(/^www\./, "");
   const agentDomain = cleanDomain(
     process.env.AGENT_DOMAIN || process.env.NEXT_PUBLIC_AGENT_DOMAIN,
-    "agent.dollargh.net"
+    "agent.up2ubundles.store"
   );
   const isAgentPortalHost = host === agentDomain || host === "agent.dollargh.net";
 
