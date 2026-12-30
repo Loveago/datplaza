@@ -65,7 +65,7 @@ export function AuthShell({
             <div className="space-y-3">
               <span className="inline-flex items-center gap-2 rounded-lg border border-[#FF4F17]/30 bg-[#FF4F17]/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider font-mono text-[#FF8559]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#FF6B3D]" />
-                DataPlaza Ghana
+                DataPlazaGH Ghana
               </span>
               <h1 className="font-display text-3xl xl:text-4xl font-extrabold tracking-tight text-[#F1F5FF] leading-[1.1]">
                 Mobile data &amp; reseller hub built for speed.
@@ -135,7 +135,7 @@ export function AuthShell({
           <div className="relative z-10 flex items-center justify-between text-xs text-[#8F9EBC]">
             <span className="inline-flex items-center gap-1.5">
               <CheckCircle2 className="h-3.5 w-3.5 text-[#60A5FA]" />
-              DataPlaza Ghana
+              DataPlazaGH Ghana
             </span>
             <span className="font-mono tabular-nums">GHS · Mobile Money</span>
           </div>
@@ -150,7 +150,7 @@ export function AuthShell({
             </div>
             <div className="hidden lg:flex items-center gap-2 text-xs font-semibold text-[#4F5D78] dark:text-[#8F9EBC]">
               <Link href="/" className="hover:text-[#0B1220] dark:hover:text-[#F1F5FF] transition-colors">
-                ← Back to DataPlaza
+                ← Back to DataPlazaGH
               </Link>
             </div>
             <div className="flex items-center gap-2 shrink-0">
@@ -183,7 +183,7 @@ export function AuthShell({
           {/* Footer Bar */}
           <footer className="pt-4 border-t border-[#D8DFEE] dark:border-[#242E47] flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#4F5D78] dark:text-[#8F9EBC]">
             <span className="font-bold text-[#0B1220] dark:text-[#F1F5FF]">
-              DataPlaza
+              DataPlazaGH
             </span>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <Link

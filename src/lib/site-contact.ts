@@ -41,7 +41,7 @@ export async function getSiteContactInfo(): Promise<SiteContactInfo> {
     });
 
     const map = new Map(rows.map((r) => [r.key, (r.value || "").trim()]));
-    const siteName = map.get("site_name") || "DataPlaza";
+    const siteName = map.get("site_name") || "DataPlazaGH";
     const email =
       map.get("support_email") ||
       map.get("contact_email") ||
@@ -63,7 +63,7 @@ export async function getSiteContactInfo(): Promise<SiteContactInfo> {
     };
   } catch {
     return {
-      siteName: "DataPlaza",
+      siteName: "DataPlazaGH",
       email: "support@nimohdollar.net",
       phone: "",
       whatsappDigits: null,

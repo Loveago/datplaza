@@ -31,7 +31,7 @@ function isRunningStandalone(): boolean {
   );
 }
 
-/** Registers the DataPlaza service worker once on mount. */
+/** Registers the DataPlazaGH service worker once on mount. */
 export function PwaServiceWorkerRegister() {
   React.useEffect(() => {
     if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
@@ -112,7 +112,7 @@ function InstallGuideModal({
       className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#070A12]/70 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
-      aria-label="Install DataPlaza App"
+      aria-label="Install DataPlazaGH App"
       onClick={onClose}
     >
       <div
@@ -124,7 +124,7 @@ function InstallGuideModal({
             <BrandMark size="md" variant="dark" />
             <div>
               <h3 className="font-display text-base font-bold text-white leading-tight">
-                Install DataPlaza App
+                Install DataPlazaGH App
               </h3>
               <p className="text-xs text-[#8F9EBC] mt-0.5">
                 Add to your home screen for fast 1-tap access
@@ -203,7 +203,7 @@ function InstallGuideModal({
                 2
               </span>
               <p className="pt-0.5 leading-relaxed">
-                Select <strong className="text-white">Install DataPlaza</strong> to launch it like a desktop app.
+                Select <strong className="text-white">Install DataPlazaGH</strong> to launch it like a desktop app.
               </p>
             </div>
           </div>
@@ -300,7 +300,7 @@ export function InstallAppBanner() {
         <button
           type="button"
           onClick={() => setMinimized(false)}
-          aria-label="Open Install DataPlaza App prompt"
+          aria-label="Open Install DataPlazaGH App prompt"
           className="fixed bottom-4 right-4 z-50 inline-flex items-center gap-2 rounded-full border border-[#242E47] bg-[#0B1220] px-3.5 py-2.5 text-xs font-semibold text-white shadow-xl hover:bg-[#161D31] transition-colors cursor-pointer"
         >
           <span className="h-2 w-2 rounded-full bg-[#FF4F17] animate-pulse" />
@@ -326,14 +326,14 @@ export function InstallAppBanner() {
             <div className="flex items-start justify-between gap-2">
               <div>
                 <p className="font-display text-sm font-bold text-white leading-tight">
-                  Get the DataPlaza App
+                  Get the DataPlazaGH App
                 </p>
                 <p className="text-[11px] text-[#8F9EBC] mt-0.5 leading-snug">
                   {platform === "ios"
-                    ? "Add DataPlaza to your iPhone or iPad home screen."
+                    ? "Add DataPlazaGH to your iPhone or iPad home screen."
                     : canNativePrompt
                     ? "Install right from your browser — instant access, no app store."
-                    : "Save DataPlaza to your home screen for fast 1-tap ordering."}
+                    : "Save DataPlazaGH to your home screen for fast 1-tap ordering."}
                 </p>
               </div>
               <button

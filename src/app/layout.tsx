@@ -39,13 +39,13 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "DataPlaza — Mobile Data & Reseller Hub",
+  title: "DataPlazaGH — Mobile Data & Reseller Hub",
   description:
     "Order MTN, Telecel, and AirtelTigo data bundles in Ghana, send bulk orders, and run your own branded data storefront.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "DataPlaza",
+    title: "DataPlazaGH",
     statusBarStyle: "black-translucent",
   },
   icons: {

@@ -517,7 +517,7 @@ export default async function HomePage() {
           </div>
 
           <div className="mt-8 pt-6 border-t border-[#1E2A44] flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#8F9EBC]">
-            <span>&copy; {new Date().getFullYear()} DataPlaza. All rights reserved.</span>
+            <span>&copy; {new Date().getFullYear()} DataPlazaGH. All rights reserved.</span>
             <span className="inline-flex items-center gap-1.5 font-mono">
               <ShieldCheck className="h-3.5 w-3.5 text-[#60A5FA]" />
               Paystack Secured · GHS

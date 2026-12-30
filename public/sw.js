@@ -1,5 +1,5 @@
 // DataPlaza lightweight service worker for PWA installability
-const CACHE_NAME = "dataplaza-shell-v2";
+const CACHE_NAME = "dataplaza-shell-v3";
 const STATIC_ASSETS = ["/icon-192.png", "/icon-512.png", "/icon.svg"];
 
 self.addEventListener("install", (event) => {

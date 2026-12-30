@@ -68,7 +68,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard/mtn-verification", label: "Check MTN", icon: ShieldCheck },
   { href: "/dashboard/afa", label: "AFA Sign Up", icon: ShieldCheck },
   { href: "/dashboard/api", label: "API", icon: Code2 },
-  { href: "/dashboard/storefront", label: "My Shop", icon: Store },
+  { href: "/dashboard/storefront", label: "My Storefront", icon: Store },
   { href: "/dashboard/affiliate", label: "Subagent", icon: Share2 },
   { href: "/dashboard/reports", label: "Reports", icon: BarChart3 },
   { href: "/admin", label: "Admin", icon: Shield, adminOnly: true },
@@ -128,7 +128,7 @@ export function BundlePortalShell({ user, announcement, offlineNotice, popupAnno
 
       {/* ── STICKY TOP CHROME (2px ACCENT STRIPE + ANNOUNCEMENT + 56px TOPBAR) ── */}
       <div className="sticky top-0 z-30 w-full">
-        {/* Signature DataPlaza 2px Cobalt-to-Coral top stripe */}
+        {/* Signature DataPlazaGH 2px Cobalt-to-Coral top stripe */}
         <div className="h-[2px] w-full bg-gradient-to-r from-[#1D4ED8] via-[#3B82F6] to-[#FF4F17]" />
 
         {/* Global Announcement Bar */}
@@ -328,7 +328,7 @@ export function BundlePortalShell({ user, announcement, offlineNotice, popupAnno
             })}
           </nav>
 
-          {/* DataPlaza Support & Status Footer */}
+          {/* DataPlazaGH Support & Status Footer */}
           <div className="mt-auto pt-3 space-y-2.5 border-t border-[#1E2A44]">
             <Link
               href="/admin/chat"
@@ -339,7 +339,7 @@ export function BundlePortalShell({ user, announcement, offlineNotice, popupAnno
                   <Headphones className="h-4 w-4" />
                 </div>
                 <div>
-                  <div className="text-xs font-semibold text-white">DataPlaza Help</div>
+                  <div className="text-xs font-semibold text-white">DataPlazaGH Help</div>
                   <div className="text-[10px] text-[#8F9EBC]">24/7 Live Chat</div>
                 </div>
               </div>
@@ -455,7 +455,7 @@ export function BundlePortalShell({ user, announcement, offlineNotice, popupAnno
                   <span>Log Out</span>
                 </button>
                 <div className="pt-2 text-center text-[11px] text-[#64748B]">
-                  DataPlaza · Simple Data &amp; Airtime
+                  DataPlazaGH · Simple Data &amp; Airtime
                 </div>
               </div>
             </div>
@@ -545,7 +545,7 @@ export function BundlePortalShell({ user, announcement, offlineNotice, popupAnno
           <footer className="mt-10 border-t border-[#D8DFEE] dark:border-[#242E47] pt-4 text-xs text-[#4F5D78] dark:text-[#8F9EBC] w-full max-w-7xl mx-auto">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-2.5">
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
-                <span>DataPlaza © {new Date().getFullYear()} · All Rights Reserved</span>
+                <span>DataPlazaGH © {new Date().getFullYear()} · All Rights Reserved</span>
                 <span>·</span>
                 <Link href="/about" target="_blank" className="hover:text-[#1D4ED8] dark:hover:text-[#60A5FA] transition-colors">
                   About Us
@@ -573,7 +573,7 @@ export function BundlePortalShell({ user, announcement, offlineNotice, popupAnno
               </div>
               <div className="flex flex-wrap items-center gap-3 text-[11px]">
                 <span>
-                  Powered by <span className="font-semibold text-[#0B1220] dark:text-[#F1F5FF]">DataPlaza</span>
+                  Powered by <span className="font-semibold text-[#0B1220] dark:text-[#F1F5FF]">DataPlazaGH</span>
                 </span>
                 <span>·</span>
                 <div className="flex items-center gap-2">

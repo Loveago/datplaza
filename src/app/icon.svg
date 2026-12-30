@@ -1,22 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
-  <rect x="6" y="6" width="116" height="116" rx="24" fill="#1D4ED8" />
-  <polygon points="64,28 98,48 64,68 30,48" fill="#FFFFFF" fill-opacity="0.98" />
-  <path
-    d="M30 65 L64 85 L98 65"
-    stroke="#FFFFFF"
-    stroke-width="10"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    stroke-opacity="0.72"
-  />
-  <path
-    d="M30 85 L64 105 L98 85"
-    stroke="#FFFFFF"
-    stroke-width="10"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    stroke-opacity="0.45"
-  />
-  <circle cx="98" cy="29" r="12" fill="#FF4F17" stroke="#0B1220" stroke-width="4" />
+  <defs>
+    <linearGradient id="dpGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8D878" />
+      <stop offset="50%" stop-color="#D9A83B" />
+      <stop offset="100%" stop-color="#A97B1E" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="24" fill="#0B1220" stroke="#D4A437" stroke-width="4" />
+  <circle cx="77" cy="43" r="22" fill="url(#dpGold)" opacity="0.22" />
+  <circle cx="77" cy="43" r="20" stroke="url(#dpGold)" stroke-width="3" />
+  <ellipse cx="77" cy="43" rx="9" ry="20" stroke="url(#dpGold)" stroke-width="2" opacity="0.85" />
+  <path d="M58 43 H96 M61 33 H93 M61 53 H93" stroke="url(#dpGold)" stroke-width="1.8" opacity="0.8" />
+  <path d="M22 76 C22 104, 62 110, 100 58" stroke="url(#dpGold)" stroke-width="6.5" stroke-linecap="round" fill="none" />
+  <path d="M92 54 L107 48 L104 64 Z" fill="url(#dpGold)" />
+  <path d="M24 38 H43 C59 38 64 48 64 60 C64 72 59 82 43 82 H24 V38 Z M36 48 V72 H43 C50 72 52 67 52 60 C52 53 50 48 43 48 H36 Z" fill="#FFFFFF" fill-rule="evenodd" />
+  <path d="M58 58 H79 C91 58 97 64 97 73 C97 82 91 88 79 88 H70 V104 H58 V58 Z M70 67 V79 H78 C83 79 85 77 85 73 C85 69 83 67 78 67 H70 Z" fill="#FFFFFF" fill-rule="evenodd" />
 </svg>

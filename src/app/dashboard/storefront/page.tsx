@@ -85,7 +85,7 @@ export default async function StorefrontOverviewPage({
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-[#1D4ED8]/25 dark:border-[#3B82F6]/30 bg-[#1D4ED8]/10 dark:bg-[#3B82F6]/15 px-3 py-0.5 text-xs font-semibold uppercase tracking-wider text-[#1D4ED8] dark:text-[#3B82F6]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#1D4ED8] dark:bg-[#3B82F6] animate-ping" />
-                  MY SHOP
+                  MY STOREFRONT
                 </span>
                 <span
                   className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider border ${
@@ -270,7 +270,7 @@ export default async function StorefrontOverviewPage({
             },
             {
               href: storeUrl,
-              label: "Open My Shop",
+              label: "Open My Storefront",
               desc: "See what customers see",
               icon: ExternalLink,
               external: true,

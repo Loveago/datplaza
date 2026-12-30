@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "DataPlaza — Mobile Data & Reseller Hub",
-    short_name: "DataPlaza",
+    name: "DataPlazaGH — Mobile Data & Reseller Hub",
+    short_name: "DataPlazaGH",
     description:
       "Order MTN, Telecel, and AirtelTigo data bundles in Ghana, send bulk orders, and run your own branded storefront.",
     start_url: "/",

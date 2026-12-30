@@ -363,7 +363,7 @@ export function LegalPageShell({
           <div className="flex flex-wrap items-center justify-center gap-3">
             <BrandLogo size="sm" href="/" variant="dark" showTagline={false} />
             <span className="text-[#8F9EBC]">
-              &copy; {new Date().getFullYear()} DataPlaza
+              &copy; {new Date().getFullYear()} DataPlazaGH
             </span>
           </div>
 
