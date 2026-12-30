@@ -1,9 +1,13 @@
 import { prisma } from "@/lib/prisma";
 
-export const AGENT_DOMAIN = "agent.dollargh.net";
-export const SUB_AGENT_STOREFRONT_DOMAIN = "buydata.dollargh.net";
-export const MAIN_STOREFRONT_DOMAIN = "dollargh.net";
-export const MAIN_PLATFORM_DOMAIN = "nimohdollar.net";
+export const AGENT_DOMAIN =
+  process.env.NEXT_PUBLIC_AGENT_DOMAIN || process.env.AGENT_DOMAIN || "agent.up2ubundles.store";
+export const SUB_AGENT_STOREFRONT_DOMAIN =
+  process.env.NEXT_PUBLIC_BUYDATA_DOMAIN || process.env.BUYDATA_DOMAIN || "buydata.dollargh.net";
+export const MAIN_STOREFRONT_DOMAIN =
+  process.env.NEXT_PUBLIC_STOREFRONT_DOMAIN || process.env.STOREFRONT_DOMAIN || "up2ubundles.store";
+export const MAIN_PLATFORM_DOMAIN =
+  process.env.NEXT_PUBLIC_MAIN_DOMAIN || process.env.MAIN_DOMAIN || "dataplazagh.com";
 
 export const MAX_AFFILIATE_LEVEL_HOPS = 10;
 
