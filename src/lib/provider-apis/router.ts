@@ -12,6 +12,14 @@ import {
   isTopUpGhDefiniteRejection,
 } from "./topupgh";
 import {
+  NimohDollarClient,
+  DEFAULT_NIMOHDOLLAR_BASE_URL,
+  normalizeNimohDollarNetwork,
+  resolveNimohDollarPackageId,
+  generateNimohDollarReference,
+  mapNimohDollarStatus,
+} from "./nimohdollar";
+import {
   TskconnectClient,
   DEFAULT_TSKCONNECT_BASE_URL,
   normalizeTskconnectNetwork,
@@ -26,12 +34,21 @@ import type {
   ProviderRoutingConfig,
   ProviderType,
   ProviderDispatchResult,
+  NimohDollarConfig,
   TopUpGhConfig,
   TskconnectConfig,
   GhconnectConfig,
   BigwindataConfig,
   BigwinTelecelConfig,
 } from "./types";
+
+/**
+ * Helper to get an instantiated NimohDollar client with current settings
+ */
+export async function getNimohDollarClient(): Promise<NimohDollarClient> {
+  const config = await getProviderRoutingConfig();
+  return new NimohDollarClient(config.nimohdollar);
+}
 
 /**
  * Helper to get an instantiated TopUpGH client with current settings
@@ -73,16 +90,18 @@ export async function getProviderRoutingConfig(): Promise<ProviderRoutingConfig>
   const normalizeProvider = (rawVal: string): ProviderType => {
     const v = rawVal.toUpperCase();
     if (v === "MANUAL") return "MANUAL";
+    if (v === "NIMOHDOLLAR") return "NIMOHDOLLAR";
     if (v === "TOPUPGH") return "TOPUPGH";
+    if (v === "TSKCONNECT") return "TSKCONNECT";
     if (v === "GHCONNECT") return "GHCONNECT";
     if (v === "BIGWINDATA") return "BIGWINDATA";
     if (v === "BIGWIN_TELECEL") return "BIGWIN_TELECEL";
-    return "TSKCONNECT";
+    return "NIMOHDOLLAR";
   };
 
   const networkRoutes: Record<string, ProviderType> = {};
   for (const net of SUPPORTED_ROUTING_NETWORKS) {
-    const rawVal = getVal(`provider_route_${net}`, "TSKCONNECT");
+    const rawVal = getVal(`provider_route_${net}`, "NIMOHDOLLAR");
     networkRoutes[net] = normalizeProvider(rawVal);
   }
 
@@ -96,7 +115,7 @@ export async function getProviderRoutingConfig(): Promise<ProviderRoutingConfig>
     }
   }
 
-  const rawDefault = getVal("provider_routing_default", "TSKCONNECT");
+  const rawDefault = getVal("provider_routing_default", "NIMOHDOLLAR");
   const defaultProvider = normalizeProvider(rawDefault);
 
   return {
@@ -104,6 +123,13 @@ export async function getProviderRoutingConfig(): Promise<ProviderRoutingConfig>
     defaultProvider,
     autoDispatch: getVal("provider_routing_auto_dispatch", "true") === "true",
     networkRoutes,
+    nimohdollar: {
+      enabled: getVal("nimohdollar_enabled", "true") === "true",
+      apiKey: getVal("nimohdollar_api_key", process.env.NIMOHDOLLAR_API_KEY || ""),
+      baseUrl: getVal("nimohdollar_base_url", DEFAULT_NIMOHDOLLAR_BASE_URL),
+      webhookSecret: getVal("nimohdollar_webhook_secret", process.env.NIMOHDOLLAR_WEBHOOK_SECRET || ""),
+      numberVerificationEnabled: getVal("nimohdollar_number_verification_enabled", "true") === "true",
+    },
     topupgh: {
       enabled: getVal("topupgh_enabled", "false") === "true",
       apiKey: getVal("topupgh_api_key", process.env.TOPUPGH_API_KEY || ""),
@@ -166,6 +192,13 @@ export function isTopUpGhActive(topupgh: TopUpGhConfig): boolean {
 }
 
 /**
+ * Check if NimohDollar integration is configured with an active API key
+ */
+export function isNimohDollarActive(nimohdollar: NimohDollarConfig): boolean {
+  return nimohdollar.enabled && Boolean(nimohdollar.apiKey && nimohdollar.apiKey.trim().length > 0);
+}
+
+/**
  * Check if Tskconnect integration is configured with an active API key
  */
 export function isTskconnectActive(tskconnect: TskconnectConfig): boolean {
@@ -180,7 +213,11 @@ export function shouldAutoDispatch(config: ProviderRoutingConfig): boolean {
   if (!config.enabled) {
     return false;
   }
-  if (isTopUpGhActive(config.topupgh) || isTskconnectActive(config.tskconnect)) {
+  if (
+    isNimohDollarActive(config.nimohdollar) ||
+    isTopUpGhActive(config.topupgh) ||
+    isTskconnectActive(config.tskconnect)
+  ) {
     return true;
   }
   return config.autoDispatch;
@@ -255,7 +292,10 @@ export async function getProviderForNetwork(
     return config.defaultProvider;
   }
 
-  // 5. Fallback: If Tskconnect is active, return TSKCONNECT; else MANUAL
+  // 5. Fallback: If NimohDollar is active, return NIMOHDOLLAR; else if Tskconnect is active, TSKCONNECT; else MANUAL
+  if (isNimohDollarActive(config.nimohdollar)) {
+    return "NIMOHDOLLAR";
+  }
   if (isTskconnectActive(config.tskconnect)) {
     return "TSKCONNECT";
   }
@@ -317,11 +357,13 @@ export async function dispatchOrder(
   }
 
   if (order.providerReference && !options.force) {
-    const existingProvider = order.providerReference.startsWith("TOPUPGH:")
-      ? "TOPUPGH"
-      : order.providerReference.startsWith("TSKCONNECT:")
-        ? "TSKCONNECT"
-        : "MANUAL";
+    const existingProvider = order.providerReference.startsWith("NIMOHDOLLAR:")
+      ? "NIMOHDOLLAR"
+      : order.providerReference.startsWith("TOPUPGH:")
+        ? "TOPUPGH"
+        : order.providerReference.startsWith("TSKCONNECT:")
+          ? "TSKCONNECT"
+          : "MANUAL";
     return {
       success: true,
       provider: existingProvider,
@@ -423,6 +465,179 @@ export async function dispatchOrder(
         error: "TopUpGH batch dispatch did not return a result for this order.",
       }
     );
+  }
+
+  // -------------------------------------------------------------------------
+  // Dispatched to NIMOHDOLLAR (default provider — https://nimohdollar.net/v1)
+  // -------------------------------------------------------------------------
+  if (provider === "NIMOHDOLLAR") {
+    if (!config.nimohdollar.enabled || !config.nimohdollar.apiKey) {
+      return {
+        success: false,
+        provider: "NIMOHDOLLAR",
+        error: "NimohDollar API is disabled or missing API key in Admin Settings.",
+      };
+    }
+
+    const client = new NimohDollarClient(config.nimohdollar);
+    const ndStartTime = Date.now();
+    const carrier = normalizeNimohDollarNetwork(order.network);
+    const packageId = resolveNimohDollarPackageId(
+      order.network,
+      order.gbAmount,
+      order.dataPackage?.providerProductId
+    );
+    const reference = order.externalReference || generateNimohDollarReference(order.id);
+    const idempotencyKey = reference;
+
+    let cleanRecipient = order.phoneNumber.trim();
+    if (cleanRecipient.startsWith("+233")) cleanRecipient = "0" + cleanRecipient.slice(4);
+    else if (cleanRecipient.startsWith("233")) cleanRecipient = "0" + cleanRecipient.slice(3);
+
+    const submitPayload = {
+      network: carrier,
+      packageId,
+      recipient: cleanRecipient,
+      reference,
+      idempotencyKey,
+    };
+
+    const ndLockRef = `NIMOHDOLLAR_LOCK:${Date.now()}-${crypto.randomBytes(6).toString("hex")}`;
+    if (!options.force) {
+      const claim = await prisma.order.updateMany({
+        where: {
+          id: order.id,
+          status: "PENDING",
+          isSandbox: false,
+          providerReference: null,
+        },
+        data: {
+          provider: "NIMOHDOLLAR",
+          providerReference: ndLockRef,
+        },
+      });
+      if (claim.count === 0) {
+        return {
+          success: true,
+          provider: "NIMOHDOLLAR",
+          status: "PROCESSING",
+          error: "Order already claimed or dispatched by another request.",
+        };
+      }
+    }
+
+    try {
+      const submitRes = await client.submitOrder(submitPayload);
+      const durationMs = Date.now() - ndStartTime;
+
+      const ndOrderId = submitRes.data?.orderId || reference;
+      const providerRef = `NIMOHDOLLAR:${ndOrderId}`;
+      const rawStatus = submitRes.data?.status || "PENDING";
+      const mappedStatus = mapNimohDollarStatus(rawStatus);
+
+      await prisma.order.update({
+        where: { id: order.id },
+        data: {
+          provider: "NIMOHDOLLAR",
+          providerReference: providerRef,
+          externalReference: submitRes.data?.reference || reference,
+          failureReason: null,
+        },
+      });
+
+      await recordOrderApiLog({
+        orderId: order.id,
+        provider: "NIMOHDOLLAR",
+        action: "SUBMIT_ORDER",
+        endpoint: `${config.nimohdollar.baseUrl || DEFAULT_NIMOHDOLLAR_BASE_URL}/orders`,
+        method: "POST",
+        requestPayload: submitPayload,
+        responsePayload: submitRes,
+        statusCode: 201,
+        success: true,
+        providerReference: providerRef,
+        durationMs,
+      });
+
+      const targetStatus: "PENDING" | "PROCESSING" | "SUCCESS" | "FAILED" | "CANCELLED" | "REFUNDED" =
+        ["SUCCESS", "FAILED", "CANCELLED", "REFUNDED"].includes(mappedStatus)
+          ? mappedStatus
+          : "PROCESSING";
+
+      if (targetStatus !== order.status) {
+        await changeOrderStatus(
+          order.id,
+          targetStatus,
+          `Dispatched to NimohDollar (${carrier} ${packageId}, Order ID: ${ndOrderId})`,
+          { id: "system", label: "NimohDollar Gateway" },
+          { force: true }
+        );
+      } else {
+        await prisma.orderStatusHistory.create({
+          data: {
+            orderId: order.id,
+            status: order.status,
+            previousStatus: order.status,
+            note: `Dispatched to NimohDollar (${carrier} ${packageId}, Order ID: ${ndOrderId})`,
+            changedBy: "NimohDollar Gateway",
+          },
+        });
+      }
+
+      return {
+        success: true,
+        provider: "NIMOHDOLLAR",
+        providerReference: providerRef,
+        status: targetStatus,
+        raw: submitRes,
+      };
+    } catch (err: any) {
+      const durationMs = Date.now() - ndStartTime;
+      const rawErrMsg = err?.message || "Failed to dispatch order to NimohDollar";
+      const errMsg = sanitizeCustomerFacingText(rawErrMsg) || "Delivery processing failed";
+
+      await prisma.order.updateMany({
+        where: {
+          id: order.id,
+          ...(options.force ? {} : { providerReference: ndLockRef }),
+        },
+        data: {
+          providerReference: null,
+          failureReason: errMsg,
+        },
+      });
+
+      await recordOrderApiLog({
+        orderId: order.id,
+        provider: "NIMOHDOLLAR",
+        action: "SUBMIT_ORDER",
+        endpoint: `${config.nimohdollar.baseUrl || DEFAULT_NIMOHDOLLAR_BASE_URL}/orders`,
+        method: "POST",
+        requestPayload: submitPayload,
+        responsePayload: err?.rawResponse || { error: errMsg, code: err?.code },
+        statusCode: err?.status || 500,
+        success: false,
+        errorMessage: errMsg,
+        providerReference: `NIMOHDOLLAR:${reference}`,
+        durationMs,
+      });
+
+      await prisma.orderStatusHistory.create({
+        data: {
+          orderId: order.id,
+          status: order.status,
+          previousStatus: order.status,
+          note: `NimohDollar dispatch failed: ${errMsg}`,
+          changedBy: "NimohDollar Gateway",
+        },
+      });
+
+      return {
+        success: false,
+        provider: "NIMOHDOLLAR",
+        error: errMsg,
+      };
+    }
   }
 
   // -------------------------------------------------------------------------

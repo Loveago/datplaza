@@ -83,6 +83,14 @@ export async function PATCH(request: NextRequest) {
         ? "********"
         : `${auditSafeInput.topupgh_api_secret.slice(0, 4)}...${auditSafeInput.topupgh_api_secret.slice(-4)}`;
     }
+    if (typeof auditSafeInput.nimohdollar_api_key === "string" && auditSafeInput.nimohdollar_api_key) {
+      auditSafeInput.nimohdollar_api_key = auditSafeInput.nimohdollar_api_key.length <= 8
+        ? "********"
+        : `${auditSafeInput.nimohdollar_api_key.slice(0, 4)}...${auditSafeInput.nimohdollar_api_key.slice(-4)}`;
+    }
+    if (typeof auditSafeInput.nimohdollar_webhook_secret === "string" && auditSafeInput.nimohdollar_webhook_secret) {
+      auditSafeInput.nimohdollar_webhook_secret = "********";
+    }
     if (typeof auditSafeInput.tskconnect_api_key === "string" && auditSafeInput.tskconnect_api_key) {
       auditSafeInput.tskconnect_api_key = auditSafeInput.tskconnect_api_key.length <= 8
         ? "********"

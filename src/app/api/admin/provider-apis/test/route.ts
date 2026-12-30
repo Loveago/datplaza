@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
 import { TopUpGhClient, normalizeTopUpGhNetwork } from "@/lib/provider-apis/topupgh";
+import { NimohDollarClient } from "@/lib/provider-apis/nimohdollar";
 import { TskconnectClient, resolveTskconnectPackageId, generateTskconnectReference } from "@/lib/provider-apis/tskconnect";
 import { GhconnectClient } from "@/lib/provider-apis/ghconnect";
 import { BigwindataClient } from "@/lib/provider-apis/bigwindata";
@@ -59,6 +60,37 @@ export async function POST(request: NextRequest) {
       });
       const res = await client.checkBeneficiariesBulk([recipient]);
       return NextResponse.json({ success: true, verification: res });
+    }
+
+    // ── NimohDollar Test Actions (Default Provider) ──
+    if (action === "test_nimohdollar_balance") {
+      const client = new NimohDollarClient({
+        ...config.nimohdollar,
+        apiKey: body.apiKey || config.nimohdollar.apiKey,
+        baseUrl: body.baseUrl || config.nimohdollar.baseUrl,
+      });
+      const balanceRes = await client.getBalance();
+      return NextResponse.json({ success: true, balance: balanceRes.data, raw: balanceRes });
+    }
+
+    if (action === "test_nimohdollar_verify") {
+      const client = new NimohDollarClient({
+        ...config.nimohdollar,
+        apiKey: body.apiKey || config.nimohdollar.apiKey,
+        baseUrl: body.baseUrl || config.nimohdollar.baseUrl,
+      });
+      const res = await client.verifyNumbers([recipient]);
+      return NextResponse.json({ success: true, verification: res });
+    }
+
+    if (action === "test_nimohdollar_packages") {
+      const client = new NimohDollarClient({
+        ...config.nimohdollar,
+        apiKey: body.apiKey || config.nimohdollar.apiKey,
+        baseUrl: body.baseUrl || config.nimohdollar.baseUrl,
+      });
+      const res = await client.getPackages(network);
+      return NextResponse.json({ success: true, packages: res.data });
     }
 
     // ── Tskconnect Test Actions ──

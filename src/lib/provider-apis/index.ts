@@ -1,4 +1,5 @@
 export * from "./types";
+export * from "./nimohdollar";
 export * from "./topupgh";
 export * from "./tskconnect";
 export * from "./ghconnect";

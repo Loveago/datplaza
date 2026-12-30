@@ -51,6 +51,13 @@ export function ProviderApisSettings({ settings, setSettings, onSave, saving }: 
   const isRoutingEnabled = settings.provider_routing_enabled === "true";
   const isTopUpGhEnabled = settings.topupgh_enabled === "true";
   const isTopUpGhVerificationEnabled = settings.topupgh_number_verification_enabled !== "false";
+  const isNimohEnabled = settings.nimohdollar_enabled !== "false";
+  const isNimohVerificationEnabled = settings.nimohdollar_number_verification_enabled !== "false";
+  const [showNimohKey, setShowNimohKey] = React.useState(false);
+  const [showNimohSecret, setShowNimohSecret] = React.useState(false);
+  const [testingNimoh, setTestingNimoh] = React.useState(false);
+  const [nimohResult, setNimohResult] = React.useState<{ success: boolean; message: string } | null>(null);
+  const [copiedNdWebhook, setCopiedNdWebhook] = React.useState(false);
   const isTskconnectEnabled = settings.tskconnect_enabled !== "false";
   const isTskVerificationEnabled = settings.tskconnect_number_verification_enabled !== "false";
 
@@ -63,6 +70,7 @@ export function ProviderApisSettings({ settings, setSettings, onSave, saving }: 
 
   const appBaseUrl = settings.app_base_url || (typeof window !== "undefined" ? window.location.origin : "");
   const topUpGhWebhookUrl = `${appBaseUrl.replace(/\/+$/, "")}/api/webhooks/providers/topupgh`;
+  const ndWebhookUrl = `${appBaseUrl.replace(/\/+$/, "")}/api/webhooks/providers/nimohdollar`;
   const tskWebhookUrl = `${appBaseUrl.replace(/\/+$/, "")}/api/webhooks/providers/tskconnect`;
 
   const applyTopUpGhAllPreset = () => {
@@ -132,12 +140,12 @@ export function ProviderApisSettings({ settings, setSettings, onSave, saving }: 
     setSettings((s) => ({
       ...s,
       provider_routing_enabled: "true",
-      provider_routing_default: "TSKCONNECT",
-      provider_route_MTN: "TSKCONNECT",
-      provider_route_MTN_XPRESS: "TSKCONNECT",
-      provider_route_TELECEL: "TSKCONNECT",
-      provider_route_AIRTELTIGO_ISHARE: "TSKCONNECT",
-      provider_route_AIRTELTIGO_BIGTIME: "TSKCONNECT",
+      provider_routing_default: "NIMOHDOLLAR",
+      provider_route_MTN: "NIMOHDOLLAR",
+      provider_route_MTN_XPRESS: "NIMOHDOLLAR",
+      provider_route_TELECEL: "NIMOHDOLLAR",
+      provider_route_AIRTELTIGO_ISHARE: "NIMOHDOLLAR",
+      provider_route_AIRTELTIGO_BIGTIME: "NIMOHDOLLAR",
     }));
     toast("Preset applied: All Networks → Tskconnect API", "success");
   };
@@ -573,11 +581,15 @@ export function ProviderApisSettings({ settings, setSettings, onSave, saving }: 
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {networkRows.map((row) => {
                 const settingKey = `provider_route_${row.key}`;
-                const rawVal = settings[settingKey] || "TSKCONNECT";
-                const validValues = ["TOPUPGH", "TSKCONNECT", "GHCONNECT", "BIGWINDATA", "BIGWIN_TELECEL", "MANUAL"];
-                const currentVal = validValues.includes(rawVal) ? rawVal : "TSKCONNECT";
+                const rawVal = settings[settingKey] || "NIMOHDOLLAR";
+                const validValues = ["NIMOHDOLLAR", "TOPUPGH", "TSKCONNECT", "GHCONNECT", "BIGWINDATA", "BIGWIN_TELECEL", "MANUAL"];
+                const currentVal = validValues.includes(rawVal) ? rawVal : "NIMOHDOLLAR";
 
                 const providerBadge: Record<string, { label: string; cls: string }> = {
+                  NIMOHDOLLAR: {
+                    label: "★ NimohDollar API (Default)",
+                    cls: "bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300",
+                  },
                   TOPUPGH: {
                     label: "⚡ TopUpGH API",
                     cls: "bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300",
@@ -622,6 +634,7 @@ export function ProviderApisSettings({ settings, setSettings, onSave, saving }: 
                         }
                         className="h-9 w-full max-w-xs rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-800 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                       >
+                        <option value="NIMOHDOLLAR">NimohDollar API (Default — nimohdollar.net/v1)</option>
                         <option value="TOPUPGH">TopUpGH API</option>
                         <option value="TSKCONNECT">Tskconnect API</option>
                         <option value="GHCONNECT">GHConnect API (ghdataconnect.com)</option>
@@ -888,6 +901,222 @@ export function ProviderApisSettings({ settings, setSettings, onSave, saving }: 
             }`}
           >
             {topUpGhResult.message}
+          </div>
+        )}
+      </div>
+
+      {/* 2.5 NimohDollar Developer API (Default Provider) */}
+      <div className="rounded-xl border-2 border-[#1D4ED8]/30 bg-white p-6 shadow-sm dark:border-[#3B82F6]/30 dark:bg-[#0E1320] space-y-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-lg bg-[#1D4ED8] dark:bg-[#3B82F6] flex items-center justify-center text-white shadow-sm">
+              <Zap className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-base font-display font-semibold text-[#0B1220] dark:text-[#F1F5FF]">
+                  NimohDollar Developer API
+                </h3>
+                <span className="px-2 py-0.5 text-[10px] font-semibold rounded-md bg-[#FF4F17]/15 text-[#FF4F17] dark:text-[#FF6B3D]">
+                  DEFAULT PROVIDER
+                </span>
+                <span className="px-2 py-0.5 text-[10px] font-semibold rounded-md bg-blue-100 text-blue-800 dark:bg-blue-950/80 dark:text-blue-300">
+                  v1.0.0 REST
+                </span>
+              </div>
+              <p className="text-xs text-[#4F5D78] dark:text-[#8F9EBC]">
+                Default upstream API (<code>https://nimohdollar.net/v1</code>) for MTN, Telecel, and AirtelTigo orders.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-medium text-[#4F5D78] dark:text-[#8F9EBC]">Enable NimohDollar:</span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={isNimohEnabled}
+              onClick={() =>
+                setSettings((s) => ({
+                  ...s,
+                  nimohdollar_enabled: isNimohEnabled ? "false" : "true",
+                }))
+              }
+              className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
+                isNimohEnabled ? "bg-[#1D4ED8] dark:bg-[#3B82F6]" : "bg-slate-300 dark:bg-slate-700"
+              }`}
+            >
+              <span
+                className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
+                  isNimohEnabled ? "left-[22px]" : "left-0.5"
+                }`}
+              />
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-[#D8DFEE] dark:border-[#242E47]">
+          <div className="space-y-1.5">
+            <Label className="flex items-center justify-between">
+              <span>Live API Key (Bearer Token)</span>
+              <span className="text-[10px] text-[#4F5D78] dark:text-[#8F9EBC]">ck_live_...</span>
+            </Label>
+            <div className="relative">
+              <Input
+                type={showNimohKey ? "text" : "password"}
+                placeholder="ck_live_xxxxxxxxxxxxxxxxxxxxxxxx"
+                value={settings.nimohdollar_api_key ?? ""}
+                onChange={(e) => setSettings((s) => ({ ...s, nimohdollar_api_key: e.target.value }))}
+                className="pr-10 font-mono text-xs"
+              />
+              <button
+                type="button"
+                onClick={() => setShowNimohKey(!showNimohKey)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#4F5D78] hover:text-[#0B1220] dark:hover:text-white"
+              >
+                {showNimohKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label className="flex items-center justify-between">
+              <span>Base URL</span>
+              <span className="text-[10px] text-[#4F5D78] dark:text-[#8F9EBC]">Default: https://nimohdollar.net/v1</span>
+            </Label>
+            <Input
+              type="url"
+              placeholder="https://nimohdollar.net/v1"
+              value={settings.nimohdollar_base_url ?? ""}
+              onChange={(e) => setSettings((s) => ({ ...s, nimohdollar_base_url: e.target.value }))}
+              className="font-mono text-xs"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label className="flex items-center justify-between">
+              <span>Webhook Signing Secret</span>
+              <span className="text-[10px] text-[#4F5D78] dark:text-[#8F9EBC]">HMAC-SHA256 (X-Signature)</span>
+            </Label>
+            <div className="relative">
+              <Input
+                type={showNimohSecret ? "text" : "password"}
+                placeholder="whsec_xxxxxxxxxxxxxxxxxxxxxxxx"
+                value={settings.nimohdollar_webhook_secret ?? ""}
+                onChange={(e) => setSettings((s) => ({ ...s, nimohdollar_webhook_secret: e.target.value }))}
+                className="pr-10 font-mono text-xs"
+              />
+              <button
+                type="button"
+                onClick={() => setShowNimohSecret(!showNimohSecret)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#4F5D78] hover:text-[#0B1220] dark:hover:text-white"
+              >
+                {showNimohSecret ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label>Webhook Callback URL</Label>
+            <div className="flex gap-2">
+              <Input readOnly value={ndWebhookUrl} className="font-mono text-xs bg-[#F4F6FB] dark:bg-[#070A12]" />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  navigator.clipboard.writeText(ndWebhookUrl);
+                  setCopiedNdWebhook(true);
+                  setTimeout(() => setCopiedNdWebhook(false), 2000);
+                }}
+              >
+                {copiedNdWebhook ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <label className="inline-flex items-center gap-2 text-xs text-[#4F5D78] dark:text-[#8F9EBC] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={isNimohVerificationEnabled}
+              onChange={() =>
+                setSettings((s) => ({
+                  ...s,
+                  nimohdollar_number_verification_enabled: isNimohVerificationEnabled ? "false" : "true",
+                }))
+              }
+              className="rounded border-[#D8DFEE]"
+            />
+            Pre-screen MTN numbers via <code>/v1/numbers/verify</code>
+          </label>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={testingNimoh}
+              onClick={async () => {
+                setTestingNimoh(true);
+                setNimohResult(null);
+                try {
+                  const res = await fetch("/api/admin/provider-apis/test", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      action: "test_nimohdollar_balance",
+                      apiKey: settings.nimohdollar_api_key,
+                      baseUrl: settings.nimohdollar_base_url,
+                    }),
+                  });
+                  const data = await res.json();
+                  if (!res.ok) throw new Error(data.error || "Connection failed");
+                  const bal = data.balance?.balance ?? data.balance?.amount ?? JSON.stringify(data.balance);
+                  setNimohResult({ success: true, message: `Connected! Balance: ${bal}` });
+                } catch (err: any) {
+                  setNimohResult({ success: false, message: err?.message || "Test failed" });
+                } finally {
+                  setTestingNimoh(false);
+                }
+              }}
+            >
+              <Coins className="h-3.5 w-3.5 mr-1.5" />
+              {testingNimoh ? "Testing..." : "Test Balance"}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              className="bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] text-white"
+              onClick={() => {
+                setSettings((s) => ({
+                  ...s,
+                  provider_routing_enabled: "true",
+                  provider_routing_default: "NIMOHDOLLAR",
+                  provider_route_MTN: "NIMOHDOLLAR",
+                  provider_route_MTN_XPRESS: "NIMOHDOLLAR",
+                  provider_route_TELECEL: "NIMOHDOLLAR",
+                  provider_route_AIRTELTIGO_ISHARE: "NIMOHDOLLAR",
+                  provider_route_AIRTELTIGO_BIGTIME: "NIMOHDOLLAR",
+                }));
+                toast("All routes set to NimohDollar — click Save Settings to apply", "success");
+              }}
+            >
+              Route All → NimohDollar
+            </Button>
+          </div>
+        </div>
+
+        {nimohResult && (
+          <div
+            className={`rounded-lg border px-3 py-2 text-xs ${
+              nimohResult.success
+                ? "border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-300"
+                : "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300"
+            }`}
+          >
+            {nimohResult.message}
           </div>
         )}
       </div>

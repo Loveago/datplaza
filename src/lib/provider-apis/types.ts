@@ -1,11 +1,20 @@
 export type ProviderType =
   | "MANUAL"
+  | "NIMOHDOLLAR"
   | "TOPUPGH"
   | "TSKCONNECT"
   | "GHCONNECT"
   | "BIGWINDATA"
   | "BIGWIN_TELECEL"
   | (string & {});
+
+export interface NimohDollarConfig {
+  enabled: boolean;
+  apiKey: string;
+  baseUrl: string;
+  webhookSecret: string;
+  numberVerificationEnabled: boolean;
+}
 
 export interface TopUpGhConfig {
   enabled: boolean;
@@ -69,6 +78,7 @@ export interface ProviderRoutingConfig {
   autoDispatch: boolean; // Dispatch immediately on order creation
   networkRoutes: Record<string, ProviderType>; // e.g. { "MTN": "TOPUPGH", "TELECEL": "BIGWIN_TELECEL", ... }
   topupgh: TopUpGhConfig;
+  nimohdollar: NimohDollarConfig;
   tskconnect: TskconnectConfig;
   ghconnect: GhconnectConfig;
   bigwindata: BigwindataConfig;
