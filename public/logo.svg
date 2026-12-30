@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 500" width="600" height="500" fill="none">
+  <g transform="translate(204, 48) scale(1.5)">
+    <rect x="6" y="6" width="116" height="116" rx="24" fill="#1D4ED8" />
+    <polygon points="64,28 98,48 64,68 30,48" fill="#FFFFFF" fill-opacity="0.98" />
+    <path d="M30 65 L64 85 L98 65" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.72" />
+    <path d="M30 85 L64 105 L98 85" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.45" />
+    <circle cx="98" cy="29" r="12" fill="#FF4F17" stroke="#0B1220" stroke-width="4" />
+  </g>
+  <g transform="translate(300, 330)">
+    <text text-anchor="middle" font-family="'Outfit', system-ui, -apple-system, sans-serif" font-size="68" font-weight="800" letter-spacing="-1.5">
+      <tspan fill="#0B1220">Data</tspan><tspan fill="#1D4ED8">Plaza</tspan>
+    </text>
+    <text y="46" text-anchor="middle" font-family="'Manrope', system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" letter-spacing="5" fill="#FF4F17">
+      GHANA DATA HUB
+    </text>
+    <text y="80" text-anchor="middle" font-family="'Manrope', system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" letter-spacing="2" fill="#4F5D78">
+      TELECOM &amp; DATA DISTRIBUTION
+    </text>
+  </g>
+</svg>
