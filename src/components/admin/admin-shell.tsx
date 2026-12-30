@@ -103,6 +103,7 @@ const NAV_GROUPS: NavGroup[] = [
   {
     title: "Data & Prices",
     items: [
+      { href: "/admin/guest-store", label: "Guest Store Prices", icon: Receipt },
       { href: "/admin/packages", label: "Data Plans", icon: Package },
       { href: "/admin/pricing", label: "Price Groups", icon: Receipt },
     ],
