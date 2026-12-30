@@ -23,6 +23,7 @@ import { useToast } from "@/components/toast";
 import { MomoNameLookup } from "@/components/paystack/momo-name-lookup";
 import { PaymentUnavailableModal } from "@/components/billing/payment-unavailable-modal";
 import { PortedNumberWarningModal } from "@/components/ported-number-warning-modal";
+import { NetworkLogo } from "@/components/store/network-logo";
 import { checkNetworkPrefixMismatch } from "@/lib/phone-utils";
 import { useRecipientMtnCheck } from "@/components/mtn/recipient-verification-badge";
 import { formatGHS } from "@/lib/types";
@@ -981,13 +982,27 @@ export default function BuyNowPage() {
                 onClick={() => handleOpenModal(pkg)}
                 className="group flex flex-col justify-between rounded-xl bg-white dark:bg-[#0E1320] border border-[#D8DFEE] dark:border-[#242E47] p-3.5 text-left transition-all hover:border-[#1D4ED8]/50 dark:hover:border-[#3B82F6]/60 hover:bg-[#F4F6FB] dark:hover:bg-[#161D31] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
-                {/* Top Row: Validity + Status Dot */}
+                {/* Top Row: Network Logo + Validity + Status Dot */}
                 <div className="flex items-center justify-between gap-2 w-full">
-                  <span className="text-[11px] font-medium text-[#4F5D78] dark:text-[#8F9EBC] truncate">
-                    {pkgDisabled && (selectedNetworkOff || pkg.available === false)
-                      ? "Unavailable"
-                      : pkg.description || "Non-Expiry"}
-                  </span>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <NetworkLogo
+                      network={
+                        pkg.network.toUpperCase().includes("BIGTIME")
+                          ? "AIRTELTIGO_BIGTIME"
+                          : pkg.network.toUpperCase().includes("TELECEL") || pkg.network.toUpperCase().includes("VODAFONE")
+                          ? "TELECEL"
+                          : pkg.network.toUpperCase().includes("AIRTEL") || pkg.network.toUpperCase().includes("TIGO") || pkg.network.toUpperCase() === "AT"
+                          ? "AIRTELTIGO"
+                          : "MTN"
+                      }
+                      className="h-8 w-8 rounded-lg border border-black/10 dark:border-white/10 shrink-0 shadow-xs"
+                    />
+                    <span className="text-[11px] font-medium text-[#4F5D78] dark:text-[#8F9EBC] truncate">
+                      {pkgDisabled && (selectedNetworkOff || pkg.available === false)
+                        ? "Unavailable"
+                        : pkg.description || "Non-Expiry"}
+                    </span>
+                  </div>
                   <span
                     className={`h-2 w-2 shrink-0 rounded-full ${
                       selectedNetworkOff || pkg.available === false

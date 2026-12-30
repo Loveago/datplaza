@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Loader2,
   Mail,
+  MessageCircle,
   Phone,
   ShieldCheck,
   ShoppingBag,
@@ -16,6 +17,7 @@ import {
   X,
   AlertCircle,
 } from "lucide-react";
+import { NetworkLogo } from "@/components/store/network-logo";
 
 export interface PublicBundlePackage {
   id: string;
@@ -31,6 +33,7 @@ export interface PublicBundlePackage {
 interface GuestBuyNowProps {
   packages: PublicBundlePackage[];
   feePercent?: number;
+  whatsappChannelUrl?: string | null;
   networkAvailability: {
     mtn: boolean;
     telecel: boolean;
@@ -91,7 +94,7 @@ function normalizeTab(network: string): NetworkTab {
   return "MTN";
 }
 
-export function GuestBuyNow({ packages, feePercent = 0, networkAvailability }: GuestBuyNowProps) {
+export function GuestBuyNow({ packages, feePercent = 0, whatsappChannelUrl, networkAvailability }: GuestBuyNowProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -257,6 +260,18 @@ export function GuestBuyNow({ packages, feePercent = 0, networkAvailability }: G
             <p className="mt-1 text-sm text-[#4F5D78] dark:text-[#8F9EBC]">
               Pick a network, choose a plan, and pay with MoMo. No account needed.
             </p>
+            {whatsappChannelUrl && (
+              <a
+                href={whatsappChannelUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex items-center gap-2 rounded-lg border border-emerald-500/35 bg-emerald-500/10 hover:bg-emerald-600 hover:text-white px-3.5 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300 dark:hover:text-white transition-colors"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                <span>Join our WhatsApp Channel for live updates</span>
+                <ArrowRight className="h-3 w-3" />
+              </a>
+            )}
           </div>
 
           {/* Network Tabs — MTN pre-selected */}
@@ -338,12 +353,18 @@ export function GuestBuyNow({ packages, feePercent = 0, networkAvailability }: G
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-3">
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-bold ${activeTabMeta.badgeClass}`}
-                      >
-                        {activeTabMeta.shortLabel}
-                      </span>
-                      <span className="text-[11px] font-medium text-[#4F5D78] dark:text-[#8F9EBC]">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <NetworkLogo
+                          network={pkg.network.toUpperCase().includes("BIGTIME") ? "AIRTELTIGO_BIGTIME" : activeTabMeta.key}
+                          className="h-9 w-9 rounded-lg border border-black/10 dark:border-white/10 shrink-0 shadow-xs"
+                        />
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-bold truncate ${activeTabMeta.badgeClass}`}
+                        >
+                          {activeTabMeta.shortLabel}
+                        </span>
+                      </div>
+                      <span className="text-[11px] font-medium text-[#4F5D78] dark:text-[#8F9EBC] shrink-0">
                         No Expiry
                       </span>
                     </div>
@@ -393,7 +414,7 @@ export function GuestBuyNow({ packages, feePercent = 0, networkAvailability }: G
               Want lower prices or your own data shop?
             </h3>
             <p className="text-xs sm:text-sm text-[#8F9EBC] max-w-xl">
-              Open a free DataPlaza account or sign up for an Agent account to get cheaper reseller prices, bulk sending, and your own shop link.
+              Open a free DataPlazaGH account or sign up for an Agent account to get cheaper reseller prices, bulk sending, and your own storefront link.
             </p>
           </div>
 

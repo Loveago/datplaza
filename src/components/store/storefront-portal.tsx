@@ -22,6 +22,7 @@ import {
 import { buildWhatsAppLink } from "@/lib/storefront-utils";
 import { MomoNameLookup } from "@/components/paystack/momo-name-lookup";
 import { PortedNumberWarningModal } from "@/components/ported-number-warning-modal";
+import { NetworkLogo } from "@/components/store/network-logo";
 import { checkNetworkPrefixMismatch } from "@/lib/phone-utils";
 import { useRecipientMtnCheck } from "@/components/mtn/recipient-verification-badge";
 import type { NetworkProvider } from "@/lib/types";
@@ -953,15 +954,29 @@ export function StorefrontPortal({
                         : "border-rose-200 dark:border-rose-900/50 opacity-60 cursor-not-allowed"
                     }`}
                   >
-                    {/* Top Row: Validity + Status Dot / Unavailable Pill */}
+                    {/* Top Row: Network Logo + Validity + Status Dot / Unavailable Pill */}
                     <div className="flex items-center justify-between gap-2 w-full">
-                      <span className="text-[11px] font-medium text-[#4F5D78] dark:text-[#8F9EBC]">
-                        {pkg.validity || "Non-Expiry"}
-                      </span>
+                      <div className="flex items-center gap-2 min-w-0">
+                        <NetworkLogo
+                          network={
+                            pkg.network.toUpperCase().includes("BIGTIME")
+                              ? "AIRTELTIGO_BIGTIME"
+                              : pkg.network.toUpperCase().includes("TELECEL") || pkg.network.toUpperCase().includes("VODAFONE")
+                              ? "TELECEL"
+                              : pkg.network.toUpperCase().includes("AIRTEL") || pkg.network.toUpperCase().includes("TIGO") || pkg.network.toUpperCase() === "AT"
+                              ? "AIRTELTIGO"
+                              : "MTN"
+                          }
+                          className="h-8 w-8 rounded-lg border border-black/10 dark:border-white/10 shrink-0 shadow-xs"
+                        />
+                        <span className="text-[11px] font-medium text-[#4F5D78] dark:text-[#8F9EBC] truncate">
+                          {pkg.validity || "Non-Expiry"}
+                        </span>
+                      </div>
                       {pkgAvailable ? (
-                        <span className="h-2 w-2 rounded-full bg-[#1D4ED8] dark:bg-[#3B82F6]" />
+                        <span className="h-2 w-2 shrink-0 rounded-full bg-[#1D4ED8] dark:bg-[#3B82F6]" />
                       ) : (
-                        <span className="inline-flex items-center rounded-full bg-rose-500/15 border border-rose-500/30 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300">
+                        <span className="inline-flex items-center rounded-full bg-rose-500/15 border border-rose-500/30 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300 shrink-0">
                           Off
                         </span>
                       )}

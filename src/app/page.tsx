@@ -53,7 +53,7 @@ export default async function HomePage() {
     redirect("/home");
   }
 
-  const [rawPackages, { networks: netAvailability, reasons: netReasons }, paymentCfg] =
+  const [rawPackages, { networks: netAvailability, reasons: netReasons }, paymentCfg, waSettings] =
     await Promise.all([
       prisma.dataPackage.findMany({
         where: { active: true, retailPriceGHS: { gt: 0 } },
@@ -69,7 +69,22 @@ export default async function HomePage() {
       }),
       getNetworkAvailabilityState(),
       getPaymentGatewayConfig(),
+      prisma.systemSetting.findMany({
+        where: {
+          key: {
+            in: ["support_whatsapp_channel_enabled", "support_whatsapp_channel_url"],
+          },
+        },
+        select: { key: true, value: true },
+      }),
     ]);
+
+  const waMap = new Map(waSettings.map((s) => [s.key, (s.value || "").trim()]));
+  const whatsappChannelUrl =
+    waMap.get("support_whatsapp_channel_enabled") !== "false" &&
+    waMap.get("support_whatsapp_channel_url")
+      ? waMap.get("support_whatsapp_channel_url")!
+      : null;
 
   const publicPackages: PublicBundlePackage[] = rawPackages.map((p) => {
     const key = normalizeNetworkKey(p.network);
@@ -192,7 +207,7 @@ export default async function HomePage() {
               </h1>
 
               <p className="max-w-xl text-base sm:text-lg text-[#4F5D78] dark:text-[#8F9EBC] leading-relaxed">
-                Order MTN, Telecel, and AirtelTigo bundles in seconds with no sign-up required — or open a DataPlaza account for reseller pricing, bulk sends, and your own branded storefront.
+                Order MTN, Telecel, and AirtelTigo bundles in seconds with no sign-up required — or open a DataPlazaGH account for reseller pricing, bulk sends, and your own branded storefront.
               </p>
 
               {/* Primary CTAs */}
@@ -372,6 +387,7 @@ export default async function HomePage() {
           <GuestBuyNow
             packages={publicPackages}
             feePercent={paymentCfg.feePercent}
+            whatsappChannelUrl={whatsappChannelUrl}
             networkAvailability={{
               mtn: netAvailability.MTN !== false,
               telecel: netAvailability.TELECEL !== false,
