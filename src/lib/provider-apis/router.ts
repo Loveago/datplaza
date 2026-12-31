@@ -542,7 +542,8 @@ export async function dispatchOrder(
         data: {
           provider: "NIMOHDOLLAR",
           providerReference: providerRef,
-          externalReference: submitRes.data?.reference || reference,
+          // Preserve the original Paystack/cart externalReference so webhook/verify retries never create duplicate orders.
+          externalReference: order.externalReference || submitRes.data?.reference || reference,
           failureReason: null,
         },
       });
@@ -713,7 +714,8 @@ export async function dispatchOrder(
         data: {
           provider: "TSKCONNECT",
           providerReference: providerRef,
-          externalReference: submitRes.data?.reference || reference,
+          // Preserve the original Paystack/cart externalReference so webhook/verify retries never create duplicate orders.
+          externalReference: order.externalReference || submitRes.data?.reference || reference,
           failureReason: null,
         },
       });
