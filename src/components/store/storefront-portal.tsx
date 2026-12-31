@@ -1278,10 +1278,13 @@ export function StorefrontPortal({
                 <input
                   type="tel"
                   inputMode="numeric"
+                  maxLength={10}
+                  minLength={10}
+                  pattern="[0-9]{10}"
                   required
                   placeholder="0241234567"
                   value={afaPhone}
-                  onChange={(e) => setAfaPhone(e.target.value)}
+                  onChange={(e) => setAfaPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
                   className="w-full h-10 rounded-xl border border-[#D8DFEE] dark:border-[#242E47] bg-[#F4F6FB] dark:bg-[#070A12] px-3 text-sm font-mono text-[#0B1220] dark:text-[#F1F5FF] focus:border-[#1D4ED8] dark:focus:border-[#3B82F6] focus:outline-none"
                 />
               </div>

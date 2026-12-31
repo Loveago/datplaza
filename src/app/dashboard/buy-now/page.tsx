@@ -1102,11 +1102,14 @@ export default function BuyNowPage() {
                   <input
                     type="tel"
                     inputMode="numeric"
+                    maxLength={10}
+                    minLength={10}
+                    pattern="[0-9]{10}"
                     autoFocus
                     placeholder="0241234567"
                     value={phone}
                     onChange={(e) => {
-                      setPhone(e.target.value);
+                      setPhone(e.target.value.replace(/\D/g, "").slice(0, 10));
                       if (modalError) setModalError(null);
                     }}
                     className={`w-full h-11 rounded-lg border bg-[#F4F6FB] dark:bg-[#070A12] pl-9 pr-3 text-sm font-mono text-[#0B1220] dark:text-[#F4F6FB] placeholder:text-[#4F5D78]/50 dark:placeholder:text-[#8F9EBC]/50 focus:outline-none transition-colors ${

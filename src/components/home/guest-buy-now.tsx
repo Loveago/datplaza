@@ -495,10 +495,14 @@ export function GuestBuyNow({ packages, feePercent = 0, whatsappChannelUrl, netw
                   <input
                     id="guest-phone"
                     type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
+                    minLength={10}
+                    pattern="[0-9]{10}"
                     required
                     autoFocus
                     value={phoneNumber}
-                    onChange={(e) => setPhoneNumber(e.target.value)}
+                    onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, "").slice(0, 10))}
                     placeholder="e.g. 0241234567"
                     className="h-11 w-full rounded-lg border border-[#D8DFEE] dark:border-[#242E47] bg-[#F4F6FB] dark:bg-[#070A12] pl-10 pr-3.5 text-sm font-mono text-[#0B1220] dark:text-[#F1F5FF] placeholder:text-[#6B7A96] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] dark:focus:ring-[#3B82F6]"
                   />
