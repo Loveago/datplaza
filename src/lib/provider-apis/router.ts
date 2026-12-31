@@ -487,7 +487,9 @@ export async function dispatchOrder(
       order.gbAmount,
       order.dataPackage?.providerProductId
     );
-    const reference = order.externalReference || generateNimohDollarReference(order.id);
+    // Always use a globally unique per-order reference & idempotency key (DP-ND-<orderId>)
+    // so multi-item cart checkouts sharing the same externalReference never collide upstream.
+    const reference = generateNimohDollarReference(order.id);
     const idempotencyKey = reference;
 
     let cleanRecipient = order.phoneNumber.trim();
