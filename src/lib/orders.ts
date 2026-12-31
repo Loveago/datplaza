@@ -642,6 +642,8 @@ export interface Actor {
 
 const SYSTEM_ACTOR_PREFIXES = [
   "system",
+  "nimohdollar",
+  "nimoh",
   "topupgh",
   "bigwin",
   "ghconnect",
