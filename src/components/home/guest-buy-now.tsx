@@ -260,25 +260,13 @@ export function GuestBuyNow({ packages, feePercent = 0, whatsappChannelUrl, netw
             <p className="mt-1 text-sm text-[#4F5D78] dark:text-[#8F9EBC]">
               Pick a network, choose a plan, and pay with MoMo. No account needed.
             </p>
-            {whatsappChannelUrl && (
-              <a
-                href={whatsappChannelUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-3 inline-flex items-center gap-2 rounded-lg border border-emerald-500/35 bg-emerald-500/10 hover:bg-emerald-600 hover:text-white px-3.5 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300 dark:hover:text-white transition-colors"
-              >
-                <MessageCircle className="h-3.5 w-3.5" />
-                <span>Join our WhatsApp Channel for live updates</span>
-                <ArrowRight className="h-3 w-3" />
-              </a>
-            )}
           </div>
 
-          {/* Network Tabs — MTN pre-selected */}
+          {/* Network Tabs — crisp 3-column selector with real network logos */}
           <div
             role="tablist"
             aria-label="Choose mobile network"
-            className="inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-[#D8DFEE] dark:border-[#242E47] bg-[#F4F6FB] dark:bg-[#070A12] p-1.5"
+            className="grid grid-cols-3 gap-2 w-full sm:w-auto rounded-xl border border-[#D8DFEE] dark:border-[#242E47] bg-[#F4F6FB] dark:bg-[#070A12] p-1.5"
           >
             {NETWORK_TABS.map((tab) => {
               const active = selectedNetwork === tab.key;
@@ -290,25 +278,26 @@ export function GuestBuyNow({ packages, feePercent = 0, whatsappChannelUrl, netw
                   role="tab"
                   aria-selected={active}
                   onClick={() => setSelectedNetwork(tab.key)}
-                  className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold border transition-colors cursor-pointer ${
+                  className={`flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 rounded-lg px-2 sm:px-4 py-2 sm:py-2.5 text-xs font-semibold border transition-all cursor-pointer ${
                     active
                       ? tab.activeTabClass
                       : "border-transparent text-[#4F5D78] dark:text-[#8F9EBC] hover:text-[#0B1220] dark:hover:text-[#F1F5FF] hover:bg-[#EAEEF7] dark:hover:bg-[#161D31]"
                   }`}
                 >
-                  <span
-                    className={`h-2 w-2 rounded-full ${
-                      active ? "bg-white dark:bg-current" : tab.dotClass
-                    }`}
+                  <NetworkLogo
+                    network={tab.key}
+                    className="h-7 w-7 sm:h-6 sm:w-6 rounded-md border border-black/10 dark:border-white/10 shrink-0 shadow-xs"
                   />
-                  <span>{tab.label}</span>
-                  <span
-                    className={`text-[11px] font-mono tabular-nums ${
-                      active ? "opacity-85" : "text-[#4F5D78]/80 dark:text-[#8F9EBC]/70"
-                    }`}
-                  >
-                    ({count})
-                  </span>
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-1.5 leading-none">
+                    <span className="truncate">{tab.label}</span>
+                    <span
+                      className={`text-[10px] font-mono tabular-nums ${
+                        active ? "opacity-90" : "text-[#4F5D78]/80 dark:text-[#8F9EBC]/70"
+                      }`}
+                    >
+                      ({count})
+                    </span>
+                  </div>
                 </button>
               );
             })}
@@ -675,6 +664,21 @@ export function GuestBuyNow({ packages, feePercent = 0, whatsappChannelUrl, netw
             )}
           </div>
         </div>
+      )}
+      {/* Floating WhatsApp Channel Bubble */}
+      {whatsappChannelUrl && (
+        <a
+          href={whatsappChannelUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Join our WhatsApp Channel"
+          title="Join our WhatsApp Channel"
+          className="fixed bottom-4 left-4 z-40 inline-flex items-center gap-2 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white px-3.5 py-2.5 text-xs font-bold shadow-lg shadow-[#25D366]/30 transition-all hover:scale-105 active:scale-95"
+        >
+          <MessageCircle className="h-4 w-4 shrink-0 fill-white/20" />
+          <span className="hidden sm:inline">WhatsApp Channel</span>
+          <span className="sm:hidden">Channel</span>
+        </a>
       )}
     </section>
   );
