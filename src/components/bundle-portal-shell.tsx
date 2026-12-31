@@ -186,12 +186,19 @@ export function BundlePortalShell({ user, announcement, offlineNotice, popupAnno
                 <span>{formatGHS(user.balance || 0)}</span>
               </Link>
               <Link
-                href="/dashboard/billing"
+                href="/dashboard/billing/top-up"
                 className="flex items-center gap-1 px-3 py-1.5 bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#60A5FA] text-white text-[11px] font-semibold transition-colors whitespace-nowrap"
                 title="Top Up Wallet"
               >
                 <Plus className="h-3 w-3 shrink-0 stroke-[2.5]" />
                 <span>Top Up</span>
+              </Link>
+              <Link
+                href="/dashboard/billing/send-claim"
+                className="flex items-center gap-1 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-[11px] font-semibold transition-colors whitespace-nowrap border-l border-white/15"
+                title="Send & Claim"
+              >
+                <span>Send &amp; Claim</span>
               </Link>
             </div>
 
@@ -508,28 +515,36 @@ export function BundlePortalShell({ user, announcement, offlineNotice, popupAnno
                 </button>
               </div>
 
-              {/* Row 2: My Money Card + Top Up Button */}
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-[#D8DFEE] dark:border-[#242E47] bg-[#FFFFFF] dark:bg-[#0E1320] px-3.5 py-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#1D4ED8]/10 dark:bg-[#3B82F6]/15 text-[#1D4ED8] dark:text-[#60A5FA]">
-                    <Wallet className="h-5 w-5" />
+              {/* Row 2: My Money Card + Top Up & Send & Claim Buttons */}
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-[#D8DFEE] dark:border-[#242E47] bg-[#FFFFFF] dark:bg-[#0E1320] px-3 py-2.5">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#1D4ED8]/10 dark:bg-[#3B82F6]/15 text-[#1D4ED8] dark:text-[#60A5FA]">
+                    <Wallet className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
                     <div className="text-[10px] font-semibold uppercase tracking-wider text-[#4F5D78] dark:text-[#8F9EBC]">
                       My Balance
                     </div>
-                    <div className="text-base font-bold font-mono tabular-nums text-[#0B1220] dark:text-[#F1F5FF] truncate">
+                    <div className="text-sm sm:text-base font-bold font-mono tabular-nums text-[#0B1220] dark:text-[#F1F5FF] truncate">
                       {formatGHS(user.balance || 0)}
                     </div>
                   </div>
                 </div>
-                <Link
-                  href="/dashboard/billing"
-                  className="inline-flex items-center gap-1 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#60A5FA] px-3.5 py-2 text-xs font-semibold text-white shrink-0 transition-colors"
-                >
-                  <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
-                  <span>Top Up</span>
-                </Link>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <Link
+                    href="/dashboard/billing/top-up"
+                    className="inline-flex items-center gap-1 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#60A5FA] px-2.5 py-2 text-[11px] font-semibold text-white shrink-0 whitespace-nowrap transition-colors"
+                  >
+                    <Plus className="h-3 w-3 stroke-[2.5]" />
+                    <span>Top Up</span>
+                  </Link>
+                  <Link
+                    href="/dashboard/billing/send-claim"
+                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 px-2.5 py-2 text-[11px] font-semibold text-white shrink-0 whitespace-nowrap transition-colors"
+                  >
+                    <span>Send &amp; Claim</span>
+                  </Link>
+                </div>
               </div>
             </div>
 
