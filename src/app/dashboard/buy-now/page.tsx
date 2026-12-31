@@ -885,7 +885,18 @@ export default function BuyNowPage() {
                       : "border-[#D8DFEE] bg-white text-[#0B1220] hover:bg-[#EAEEF7] dark:border-[#242E47] dark:bg-[#0E1320] dark:text-[#F4F6FB] dark:hover:bg-[#161D31]"
                 }`}
               >
-                <span className={`h-2 w-2 rounded-full ${off ? "bg-amber-500" : net.dot}`} />
+                <NetworkLogo
+                  network={
+                    net.id.toUpperCase().includes("BIGTIME")
+                      ? "AIRTELTIGO_BIGTIME"
+                      : net.id.toUpperCase().includes("TELECEL") || net.id.toUpperCase().includes("VODAFONE")
+                      ? "TELECEL"
+                      : net.id.toUpperCase().includes("AIRTEL") || net.id.toUpperCase().includes("TIGO") || net.id.toUpperCase() === "AT"
+                      ? "AIRTELTIGO"
+                      : "MTN"
+                  }
+                  className="h-6 w-6 rounded-md border border-black/10 dark:border-white/10 shrink-0 shadow-xs"
+                />
                 <span>{net.label}</span>
                 {off ? (
                   <span
