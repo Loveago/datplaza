@@ -99,11 +99,11 @@ const NETWORK_TABS: Array<{
   },
 ];
 
-function normalizeTab(network: string): NetworkTab {
-  const upper = network.toUpperCase().replace(/[\s-]+/g, "_");
+function normalizeTab(network: string, name?: string): NetworkTab {
+  const upper = `${network} ${name || ""}`.toUpperCase().replace(/[\s-]+/g, "_");
   if (upper.includes("BIGTIME") || upper.includes("BIG_TIME")) return "AIRTELTIGO_BIGTIME";
   if (upper.includes("TELECEL") || upper.includes("VODAFONE")) return "TELECEL";
-  if (upper.includes("AIRTEL") || upper.includes("TIGO") || upper === "AT" || upper.includes("ISHARE")) {
+  if (upper.includes("AIRTEL") || upper.includes("TIGO") || network.toUpperCase() === "AT" || upper.includes("ISHARE")) {
     return "AIRTELTIGO";
   }
   return "MTN";
@@ -196,7 +196,7 @@ export function GuestBuyNow({ packages, feePercent = 0, whatsappChannelUrl, netw
       AIRTELTIGO_BIGTIME: [],
     };
     for (const pkg of packages) {
-      grouped[normalizeTab(pkg.network)].push(pkg);
+      grouped[normalizeTab(pkg.network, pkg.name)].push(pkg);
     }
     return grouped;
   }, [packages]);
