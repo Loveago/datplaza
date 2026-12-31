@@ -18,6 +18,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { NetworkLogo } from "@/components/store/network-logo";
+import { MomoNameLookup } from "@/components/paystack/momo-name-lookup";
 
 export interface PublicBundlePackage {
   id: string;
@@ -506,6 +507,9 @@ export function GuestBuyNow({ packages, feePercent = 0, whatsappChannelUrl, netw
                     placeholder="e.g. 0241234567"
                     className="h-11 w-full rounded-lg border border-[#D8DFEE] dark:border-[#242E47] bg-[#F4F6FB] dark:bg-[#070A12] pl-10 pr-3.5 text-sm font-mono text-[#0B1220] dark:text-[#F1F5FF] placeholder:text-[#6B7A96] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] dark:focus:ring-[#3B82F6]"
                   />
+                </div>
+                <div className="mt-1.5">
+                  <MomoNameLookup phone={phoneNumber} network={selectedPkg.network} />
                 </div>
               </div>
 
