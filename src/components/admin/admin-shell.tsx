@@ -17,6 +17,7 @@ import {
   Store,
   Package,
   Receipt,
+  Tag,
   CreditCard,
   FileBarChart,
   Code2,
@@ -106,6 +107,7 @@ const NAV_GROUPS: NavGroup[] = [
       { href: "/admin/guest-store", label: "Guest Store Prices", icon: Receipt },
       { href: "/admin/packages", label: "Data Plans", icon: Package },
       { href: "/admin/pricing", label: "Price Groups", icon: Receipt },
+      { href: "/admin/promo-pricing", label: "Promo Pricing", icon: Tag },
     ],
   },
   {
