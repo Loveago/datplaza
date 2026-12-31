@@ -93,7 +93,7 @@ export async function POST(request: NextRequest) {
     for (const ord of orders) {
       if (
         ord.status !== targetStatus &&
-        ["SUCCESS", "FAILED", "PROCESSING", "CANCELLED", "REFUNDED"].includes(targetStatus)
+        ["PENDING", "PROCESSING", "SUCCESS", "FAILED", "CANCELLED", "REFUNDED"].includes(targetStatus)
       ) {
         const reason =
           targetStatus === "FAILED"

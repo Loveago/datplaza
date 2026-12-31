@@ -117,7 +117,7 @@ export function mapTskconnectStatus(
   if (["cancelled", "canceled", "order.cancelled"].includes(s)) {
     return "CANCELLED";
   }
-  if (["processing", "in_progress", "sending", "order.processing"].includes(s)) {
+  if (["processing", "in_progress", "sending", "on_delivery", "on-delivery", "on delivery", "on_delivered", "on-delivered", "order.processing"].includes(s)) {
     return "PROCESSING";
   }
   return "PENDING";

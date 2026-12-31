@@ -1,5 +1,5 @@
 import { prisma } from "../prisma";
-import { syncTskconnectOrder } from "./router";
+import { syncTskconnectOrder, syncNimohDollarOrder } from "./router";
 
 let isPolling = false;
 
@@ -44,7 +44,7 @@ export function startProviderSyncPoller() {
   }
   g.__providerSyncPollerStarted = true;
 
-  console.log("[ProviderSyncPoller] Automated background status poller initialized for Tskconnect.");
+  console.log("[ProviderSyncPoller] Automated background status poller initialized for NimohDollar & Tskconnect.");
 
   const poll = async () => {
     if (isPolling) return;
@@ -96,6 +96,30 @@ export function startProviderSyncPoller() {
 
       // 2. Configurable rate limit cutoff
       const cutoffTime = new Date(Date.now() - intervalSeconds * 1000);
+
+      // Find in-flight NimohDollar orders (PENDING or PROCESSING) and sync their status 1:1
+      if (config.nimohdollar.enabled && config.nimohdollar.apiKey) {
+        const inFlightNdOrders = await prisma.order.findMany({
+          where: {
+            status: { in: ["PENDING", "PROCESSING"] },
+            providerReference: { startsWith: "NIMOHDOLLAR:" },
+            updatedAt: { lte: cutoffTime },
+          },
+          take: 100,
+          orderBy: { updatedAt: "asc" },
+        });
+
+        if (inFlightNdOrders.length > 0) {
+          console.log(`[ProviderSyncPoller] Syncing ${inFlightNdOrders.length} in-flight NimohDollar order(s)...`);
+          for (const order of inFlightNdOrders) {
+            try {
+              await syncNimohDollarOrder(order, "Automatic Background Poller");
+            } catch (err: any) {
+              console.error(`[ProviderSyncPoller] Error syncing NimohDollar order #${order.id}:`, err?.message || err);
+            }
+          }
+        }
+      }
 
       // Find in-flight Tskconnect orders (PENDING or PROCESSING) and sync their status
       if (config.tskconnect.enabled && config.tskconnect.apiKey) {

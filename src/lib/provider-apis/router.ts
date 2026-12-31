@@ -560,9 +560,7 @@ export async function dispatchOrder(
       });
 
       const targetStatus: "PENDING" | "PROCESSING" | "SUCCESS" | "FAILED" | "CANCELLED" | "REFUNDED" =
-        ["SUCCESS", "FAILED", "CANCELLED", "REFUNDED"].includes(mappedStatus)
-          ? mappedStatus
-          : "PROCESSING";
+        mappedStatus;
 
       if (targetStatus !== order.status) {
         await changeOrderStatus(
@@ -734,9 +732,7 @@ export async function dispatchOrder(
       });
 
       const targetStatus: "PENDING" | "PROCESSING" | "SUCCESS" | "FAILED" | "CANCELLED" | "REFUNDED" =
-        ["SUCCESS", "FAILED", "CANCELLED", "REFUNDED"].includes(mappedStatus)
-          ? mappedStatus
-          : "PROCESSING";
+        mappedStatus;
 
       if (targetStatus !== order.status) {
         await changeOrderStatus(
@@ -1195,6 +1191,115 @@ export function normalizePhoneLast9(phone: string | null | undefined): string {
 /**
  * Synchronizes an order dispatched to Tskconnect by polling its status endpoint.
  */
+export async function syncNimohDollarOrder(
+  orderIdOrRecord: number | {
+    id: number;
+    status: string;
+    providerReference: string | null;
+    updatedAt: Date;
+    externalReference?: string | null;
+  },
+  actorLabel = "Automatic Status Poller"
+): Promise<{ changed: boolean; previousStatus?: string; newStatus?: string; error?: string }> {
+  const orderId = typeof orderIdOrRecord === "number" ? orderIdOrRecord : orderIdOrRecord.id;
+  const order = typeof orderIdOrRecord === "number"
+    ? await prisma.order.findUnique({ where: { id: orderId } })
+    : orderIdOrRecord;
+
+  if (!order) return { changed: false, error: "Order not found" };
+
+  const provRef = (order.providerReference || "").trim();
+  const isNdOrder =
+    provRef.startsWith("NIMOHDOLLAR:") ||
+    ("provider" in order && (order as { provider?: string | null }).provider === "NIMOHDOLLAR");
+  if (!isNdOrder) return { changed: false };
+
+  const config = await getProviderRoutingConfig();
+  if (!config.nimohdollar.enabled || !config.nimohdollar.apiKey) {
+    return { changed: false, error: "NimohDollar integration is not enabled or missing API key." };
+  }
+
+  const rawRef = order.providerReference?.replace(/^NIMOHDOLLAR:/, "").trim();
+  const queryKey = rawRef || order.externalReference;
+  if (!queryKey) return { changed: false, error: "No providerReference or externalReference on order." };
+
+  const client = new NimohDollarClient(config.nimohdollar);
+  const startTime = Date.now();
+
+  try {
+    let orderRes: any = null;
+    try {
+      if (rawRef) {
+        orderRes = await client.getOrderById(rawRef);
+      } else if (order.externalReference) {
+        orderRes = await client.getOrderByReference(order.externalReference);
+      }
+    } catch (e: any) {
+      if (order.externalReference && rawRef) {
+        try {
+          orderRes = await client.getOrderByReference(order.externalReference);
+        } catch {}
+      }
+      if (!orderRes) throw e;
+    }
+
+    const durationMs = Date.now() - startTime;
+    const orderData = orderRes?.data || orderRes;
+    const rawStatus = orderData?.status;
+    const mapped = mapNimohDollarStatus(rawStatus);
+
+    await recordOrderApiLog({
+      orderId: order.id,
+      provider: "NIMOHDOLLAR",
+      action: "SYNC_ORDER",
+      endpoint: `${config.nimohdollar.baseUrl || DEFAULT_NIMOHDOLLAR_BASE_URL}/orders/${queryKey}`,
+      method: "GET",
+      responsePayload: orderRes,
+      statusCode: 200,
+      success: true,
+      providerReference: order.providerReference || `NIMOHDOLLAR:${queryKey}`,
+      durationMs,
+    });
+
+    if (
+      mapped !== order.status &&
+      ["PENDING", "PROCESSING", "SUCCESS", "FAILED", "CANCELLED", "REFUNDED"].includes(mapped)
+    ) {
+      const reason =
+        mapped === "FAILED"
+          ? orderData?.failureReason || `Order failed upstream on NimohDollar (${rawStatus})`
+          : `Status synced 1:1 to ${mapped} from NimohDollar (${rawStatus})`;
+
+      await changeOrderStatus(
+        order.id,
+        mapped,
+        reason,
+        { id: "system", label: actorLabel },
+        { force: true }
+      );
+      return { changed: true, previousStatus: order.status, newStatus: mapped };
+    }
+
+    return { changed: false, previousStatus: order.status, newStatus: order.status };
+  } catch (err: any) {
+    const durationMs = Date.now() - startTime;
+    await recordOrderApiLog({
+      orderId: order.id,
+      provider: "NIMOHDOLLAR",
+      action: "SYNC_ORDER",
+      endpoint: `${config.nimohdollar.baseUrl || DEFAULT_NIMOHDOLLAR_BASE_URL}/orders/${queryKey}`,
+      method: "GET",
+      responsePayload: err?.rawResponse || { error: err?.message },
+      statusCode: err?.status || 500,
+      success: false,
+      errorMessage: err?.message || "Sync failed",
+      providerReference: order.providerReference || `NIMOHDOLLAR:${queryKey}`,
+      durationMs,
+    });
+    return { changed: false, error: err?.message || "Failed to sync NimohDollar order status" };
+  }
+}
+
 export async function syncTskconnectOrder(
   orderIdOrRecord: number | {
     id: number;
