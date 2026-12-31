@@ -353,18 +353,11 @@ export function GuestBuyNow({ packages, feePercent = 0, whatsappChannelUrl, netw
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-3">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <NetworkLogo
-                          network={pkg.network.toUpperCase().includes("BIGTIME") ? "AIRTELTIGO_BIGTIME" : activeTabMeta.key}
-                          className="h-9 w-9 rounded-lg border border-black/10 dark:border-white/10 shrink-0 shadow-xs"
-                        />
-                        <span
-                          className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-bold truncate ${activeTabMeta.badgeClass}`}
-                        >
-                          {activeTabMeta.shortLabel}
-                        </span>
-                      </div>
-                      <span className="text-[11px] font-medium text-[#4F5D78] dark:text-[#8F9EBC] shrink-0">
+                      <NetworkLogo
+                        network={pkg.network.toUpperCase().includes("BIGTIME") ? "AIRTELTIGO_BIGTIME" : activeTabMeta.key}
+                        className="h-9 w-9 rounded-lg border border-black/10 dark:border-white/10 shrink-0 shadow-xs"
+                      />
+                      <span className="text-[11px] font-medium text-[#4F5D78] dark:text-[#8F9EBC] shrink-0 whitespace-nowrap">
                         No Expiry
                       </span>
                     </div>
@@ -388,7 +381,7 @@ export function GuestBuyNow({ packages, feePercent = 0, whatsappChannelUrl, netw
                       <span className="block text-[10px] font-medium text-[#4F5D78] dark:text-[#8F9EBC]">
                         Price
                       </span>
-                      <span className="font-mono tabular-nums text-sm sm:text-base font-bold text-[#0B1220] dark:text-[#F1F5FF]">
+                      <span className="font-mono tabular-nums text-sm sm:text-base font-bold text-[#0B1220] dark:text-[#F1F5FF] whitespace-nowrap">
                         GHS {pkg.price.toFixed(2)}
                       </span>
                     </div>
