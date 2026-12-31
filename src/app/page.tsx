@@ -392,6 +392,7 @@ export default async function HomePage() {
               mtn: netAvailability.MTN !== false,
               telecel: netAvailability.TELECEL !== false,
               airteltigo: netAvailability.AIRTELTIGO !== false,
+              airteltigoBigtime: netAvailability.AIRTELTIGO_BIGTIME !== false,
             }}
           />
         </Suspense>
