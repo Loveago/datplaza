@@ -39,8 +39,8 @@ export async function POST(request: NextRequest) {
 
   const reference = event.data.reference;
   try {
-    // Buy Now cart checkout (BUY-...)
-    if (reference.startsWith("BUY-")) {
+    // Buy Now & Guest Store cart checkout (BUY-... or GUEST-...)
+    if (reference.startsWith("BUY-") || reference.startsWith("GUEST-")) {
       const verification = await verifyTransaction(reference);
       if (verification.status !== "success") {
         return NextResponse.json({ received: true, note: "buy-now verification not success" });
