@@ -97,26 +97,79 @@ export function startProviderSyncPoller() {
       // 2. Configurable rate limit cutoff
       const cutoffTime = new Date(Date.now() - intervalSeconds * 1000);
 
-      // Find in-flight NimohDollar orders (PENDING or PROCESSING) and sync their status 1:1
+      // Bulk-sync ALL in-flight NimohDollar orders (PENDING or PROCESSING) 1:1 using paginated list API.
+      // This uses only ~1-5 requests per cycle instead of 100 individual requests, avoiding HTTP 429 rate limits.
       if (config.nimohdollar.enabled && config.nimohdollar.apiKey) {
         const inFlightNdOrders = await prisma.order.findMany({
           where: {
             status: { in: ["PENDING", "PROCESSING"] },
             providerReference: { startsWith: "NIMOHDOLLAR:" },
-            updatedAt: { lte: cutoffTime },
           },
-          take: 100,
-          orderBy: { updatedAt: "asc" },
+          select: { id: true, status: true, providerReference: true },
         });
 
         if (inFlightNdOrders.length > 0) {
-          console.log(`[ProviderSyncPoller] Syncing ${inFlightNdOrders.length} in-flight NimohDollar order(s)...`);
-          for (const order of inFlightNdOrders) {
+          const { DEFAULT_NIMOHDOLLAR_BASE_URL, mapNimohDollarStatus } = await import("./nimohdollar");
+          const { changeOrderStatus } = await import("../orders");
+          const base = (config.nimohdollar.baseUrl || DEFAULT_NIMOHDOLLAR_BASE_URL).trim().replace(/\/+$/, "");
+          const headers = { Authorization: `Bearer ${config.nimohdollar.apiKey.trim()}` };
+
+          const byNdId = new Map<string, { id: number; status: string }>();
+          for (const ord of inFlightNdOrders) {
+            const ndId = (ord.providerReference || "").replace(/^NIMOHDOLLAR:/, "").trim();
+            if (ndId) byNdId.set(ndId, { id: ord.id, status: ord.status });
+          }
+
+          let updatedCount = 0;
+          let page = 1;
+          const maxPages = 6;
+          while (page <= maxPages) {
             try {
-              await syncNimohDollarOrder(order, "Automatic Background Poller");
+              const res = await fetch(`${base}/orders?limit=100&page=${page}`, { headers });
+              if (!res.ok) {
+                console.warn(`[ProviderSyncPoller] NimohDollar bulk list page ${page} returned HTTP ${res.status}`);
+                break;
+              }
+              const json: any = await res.json().catch(() => ({}));
+              const list: any[] = json?.data?.orders || json?.data?.items || (Array.isArray(json?.data) ? json.data : []);
+              const totalPages = Number(json?.data?.totalPages || 1);
+
+              for (const item of list) {
+                const ndId = String(item?.orderId || "").trim();
+                const local = byNdId.get(ndId);
+                if (!local) continue;
+
+                const mapped = mapNimohDollarStatus(item?.status);
+                if (
+                  mapped !== local.status &&
+                  ["PENDING", "PROCESSING", "SUCCESS", "FAILED", "CANCELLED", "REFUNDED"].includes(mapped)
+                ) {
+                  const reason =
+                    mapped === "FAILED"
+                      ? item?.failureReason || `Order failed upstream on NimohDollar (${item?.status})`
+                      : `Status synced 1:1 to ${mapped} from NimohDollar (${item?.status})`;
+                  await changeOrderStatus(
+                    local.id,
+                    mapped,
+                    reason,
+                    { id: "system", label: "Automatic Background Poller" },
+                    { force: true }
+                  );
+                  updatedCount++;
+                }
+              }
+
+              if (page >= totalPages || list.length === 0) break;
+              page++;
+              await new Promise((r) => setTimeout(r, 300));
             } catch (err: any) {
-              console.error(`[ProviderSyncPoller] Error syncing NimohDollar order #${order.id}:`, err?.message || err);
+              console.error(`[ProviderSyncPoller] NimohDollar bulk sync page ${page} error:`, err?.message || err);
+              break;
             }
+          }
+
+          if (updatedCount > 0) {
+            console.log(`[ProviderSyncPoller] Bulk-synced NimohDollar: ${updatedCount} order(s) updated across ${page} page(s).`);
           }
         }
       }
