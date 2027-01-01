@@ -53,36 +53,54 @@ export async function POST(request: NextRequest) {
     const failureReason = data?.failureReason || data?.error?.message || data?.error;
 
     let orders: any[] = [];
-    const searchKeys = [orderId, reference, batchCode].filter(Boolean).map(String);
 
-    if (searchKeys.length > 0) {
-      orders = await prisma.order.findMany({
-        where: {
-          OR: [
-            ...searchKeys.map((k) => ({ providerReference: `NIMOHDOLLAR:${k}` })),
-            ...searchKeys.map((k) => ({ providerReference: { startsWith: `NIMOHDOLLAR:${k}` } })),
-            ...searchKeys.map((k) => ({ providerReference: { contains: k } })),
-            ...searchKeys.map((k) => ({ externalReference: k })),
-            ...searchKeys
-              .map((k) => parseOrderCode(k))
-              .filter((id): id is number => typeof id === "number" && id > 0)
-              .map((id) => ({ id })),
-          ],
-        },
-      });
+    // 1. Exact match by NimohDollar orderId (e.g. "API-80" -> EXACT "NIMOHDOLLAR:API-80")
+    //    NEVER use startsWith/contains or "API-80" would falsely match API-800..API-809!
+    if (orderId) {
+      const cleanOrderId = String(orderId).trim();
+      if (cleanOrderId) {
+        orders = await prisma.order.findMany({
+          where: { providerReference: `NIMOHDOLLAR:${cleanOrderId}` },
+        });
+      }
     }
 
-    if (orders.length === 0 && phoneNumber) {
+    // 2. Exact match by reference (DP-ND-<orderId> or original externalReference)
+    if (orders.length === 0 && reference) {
+      const cleanRef = String(reference).trim();
+      const dpMatch = cleanRef.match(/^DP-ND-(\d+)$/i);
+      if (dpMatch) {
+        const ord = await prisma.order.findUnique({ where: { id: Number(dpMatch[1]) } });
+        if (ord) orders = [ord];
+      }
+      if (orders.length === 0 && cleanRef) {
+        orders = await prisma.order.findMany({
+          where: { externalReference: cleanRef },
+        });
+      }
+    }
+
+    // 3. Only if neither orderId nor reference was provided, fall back to a single exact order code
+    if (orders.length === 0 && !orderId && !reference && batchCode) {
+      const parsedId = parseOrderCode(String(batchCode));
+      if (typeof parsedId === "number" && parsedId > 0) {
+        const ord = await prisma.order.findUnique({ where: { id: parsedId } });
+        if (ord) orders = [ord];
+      }
+    }
+
+    // 4. Last-resort fallback only when NO identifiers were provided at all: match at most 1 order
+    if (orders.length === 0 && !orderId && !reference && !batchCode && phoneNumber) {
       const last9 = normalizePhoneLast9(String(phoneNumber));
       if (last9) {
         orders = await prisma.order.findMany({
           where: {
             phoneNumber: { contains: last9 },
             status: { in: ["PENDING", "PROCESSING"] },
-            providerReference: { startsWith: "NIMOHDOLLAR" },
+            providerReference: { startsWith: "NIMOHDOLLAR:" },
           },
           orderBy: { createdAt: "desc" },
-          take: 5,
+          take: 1,
         });
       }
     }
