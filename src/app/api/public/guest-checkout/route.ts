@@ -130,7 +130,7 @@ export async function POST(req: NextRequest) {
     const { feeGhs, totalGhs: totalWithFeeGhs, totalPesewas } = calculatePaystackFee(subtotalGhs, feePercent);
 
     const reference = `GUEST-${Date.now()}-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
-    const gatewayEmail = rawEmail || `receipt-${phone}@nimohdollar.net`;
+    const gatewayEmail = rawEmail || `receipt-${phone}@dataplazagh.com`;
 
     await savePendingBuyNowCheckout({
       reference,
