@@ -16,7 +16,7 @@ import {
 } from "@/lib/network-availability";
 import { REORDER_ALLOWED_RAW_STATUSES } from "@/lib/types";
 
-const GUEST_USER_EMAIL = "guest@nimohdollar.net";
+const GUEST_USER_EMAIL = "guest@dataplazagh.com";
 
 async function getOrCreateGuestUser() {
   const existing = await prisma.user.findUnique({
