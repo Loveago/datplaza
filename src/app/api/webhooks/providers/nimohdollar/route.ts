@@ -89,9 +89,24 @@ export async function POST(request: NextRequest) {
 
     const targetStatus = mapNimohDollarStatus(rawStatus);
 
+    const STATUS_RANK: Record<string, number> = {
+      PENDING: 1,
+      PROCESSING: 2,
+      SUCCESS: 3,
+      FAILED: 3,
+      CANCELLED: 3,
+      REFUNDED: 3,
+    };
+
     let updatedCount = 0;
     for (const ord of orders) {
+      // Never allow an out-of-order order.created / PENDING webhook to downgrade an
+      // order that has already progressed to PROCESSING or a terminal status.
+      const isOutOfOrderDowngrade =
+        targetStatus === "PENDING" && (STATUS_RANK[ord.status] ?? 0) > STATUS_RANK.PENDING;
+
       if (
+        !isOutOfOrderDowngrade &&
         ord.status !== targetStatus &&
         ["PENDING", "PROCESSING", "SUCCESS", "FAILED", "CANCELLED", "REFUNDED"].includes(targetStatus)
       ) {
@@ -105,7 +120,7 @@ export async function POST(request: NextRequest) {
           targetStatus,
           reason,
           { id: "system", label: "NimohDollar Webhook" },
-          { force: true }
+          { force: true, preserveProviderReference: true }
         );
         updatedCount++;
       }

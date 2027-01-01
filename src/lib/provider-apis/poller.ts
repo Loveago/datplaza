@@ -153,7 +153,7 @@ export function startProviderSyncPoller() {
                     mapped,
                     reason,
                     { id: "system", label: "Automatic Background Poller" },
-                    { force: true }
+                    { force: true, preserveProviderReference: true }
                   );
                   updatedCount++;
                 }

@@ -707,7 +707,7 @@ export async function changeOrderStatus(
   next: string,
   reason: string | null,
   actor: Actor,
-  opts: { force?: boolean; skipBatchRecompute?: boolean } = {}
+  opts: { force?: boolean; skipBatchRecompute?: boolean; preserveProviderReference?: boolean } = {}
 ): Promise<{ changed: boolean; override?: boolean }> {
   const order = await prisma.order.findUnique({ where: { id: orderId } });
   if (!order) throw new Error("Order not found");
@@ -744,7 +744,11 @@ export async function changeOrderStatus(
         status: target,
         // The 24h "Not Received" reporting window starts at completion (§3)
         ...(target === "SUCCESS" ? { completedAt: new Date() } : {}),
-        ...(target === "PENDING" ? { exportBatchId: null, providerReference: null } : {}),
+        ...(target === "PENDING"
+          ? opts.preserveProviderReference
+            ? { exportBatchId: null }
+            : { exportBatchId: null, providerReference: null }
+          : {}),
         failureReason: target === "FAILED" ? reason || order.failureReason : null,
       },
     }),
