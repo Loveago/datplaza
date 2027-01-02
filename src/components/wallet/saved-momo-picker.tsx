@@ -205,6 +205,52 @@ export function SavedMomoPicker({
     }
   };
 
+  const handleDirectSave = async () => {
+    setFeedback(null);
+    const digits = newPhone.replace(/\D/g, "").slice(0, 10);
+    if (!/^0\d{9}$/.test(digits)) {
+      setFeedback({ kind: "err", text: "Enter a valid 10-digit Ghanaian phone number." });
+      return;
+    }
+    if (!resolvedName) {
+      setFeedback({ kind: "err", text: "Account name has not been verified yet." });
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const res = await fetch("/api/wallet/momo-accounts/verify-save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          phoneNumber: digits,
+          network: newNetwork,
+          accountName: resolvedName,
+          setAsDefault,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not save MoMo number.");
+      const list: SavedMomoAccount[] = data.accounts || [];
+      setAccounts(list);
+      syncSelection(list, data.account?.id);
+      setShowAddForm(false);
+      setShowManageList(false);
+      setNewPhone("");
+      setResolvedName(null);
+      setOtpSent(false);
+      setOtpCode("");
+      setFeedback({ kind: "ok", text: "MoMo number saved!" });
+    } catch (e) {
+      setFeedback({
+        kind: "err",
+        text: e instanceof Error ? e.message : "Could not save MoMo number.",
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleVerifyAndSave = async () => {
     setFeedback(null);
     const digits = newPhone.replace(/\D/g, "").slice(0, 10);
@@ -474,7 +520,27 @@ export function SavedMomoPicker({
             />
           </div>
 
-          {!otpSent ? (
+          <label className="flex items-center gap-2 text-xs font-semibold text-[#0B1220] dark:text-[#F1F5FF] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={setAsDefault}
+              onChange={(e) => setSetAsDefault(e.target.checked)}
+              className="h-3.5 w-3.5 rounded accent-[#1D4ED8]"
+            />
+            <span>Set as default payout number</span>
+          </label>
+
+          <button
+            type="button"
+            disabled={disabled || saving || !resolvedName || newPhone.length !== 10}
+            onClick={handleDirectSave}
+            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#60A5FA] px-4 text-xs font-bold text-white disabled:opacity-40 transition cursor-pointer"
+          >
+            {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+            <span>Confirm &amp; Save MoMo Number</span>
+          </button>
+
+          {false && !otpSent ? (
             <button
               type="button"
               disabled={disabled || sendingOtp || !resolvedName || newPhone.length !== 10}

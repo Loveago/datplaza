@@ -7,7 +7,6 @@ import {
   makeMomoAccountId,
   normalizeMomoPhone,
   saveMomoAccounts,
-  verifyMomoOtp,
   type SavedMomoAccount,
 } from "@/lib/saved-momo";
 
@@ -15,7 +14,7 @@ const schema = z.object({
   phoneNumber: z.string().min(9).max(20),
   network: z.enum(["MTN", "TELECEL", "AIRTELTIGO"]),
   accountName: z.string().min(2).max(120),
-  code: z.string().min(6).max(6),
+  code: z.string().optional(),
   setAsDefault: z.boolean().optional().default(false),
 });
 
@@ -27,11 +26,6 @@ export async function POST(request: NextRequest) {
     const phone = normalizeMomoPhone(input.phoneNumber);
     if (!/^0\d{9}$/.test(phone)) {
       return apiError(400, "Enter a valid 10-digit Ghanaian phone number.");
-    }
-
-    const check = await verifyMomoOtp(user.id, phone, input.code);
-    if (!check.valid) {
-      return apiError(400, check.error || "Invalid OTP code.");
     }
 
     const existing = await getSavedMomoAccounts(user.id);
