@@ -143,7 +143,7 @@ export default function BuyNowPage() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [unavailableOpen, setUnavailableOpen] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState<"wallet" | "gateway">("wallet");
+  const [paymentMethod, setPaymentMethod] = useState<"wallet" | "gateway">("gateway");
   const [walletBalance, setWalletBalance] = useState<number | null>(null);
 
   // Modal state
@@ -1148,55 +1148,107 @@ export default function BuyNowPage() {
                 <MomoNameLookup phone={phone} network={modalPkg.network} />
               </div>
 
-              {/* Payment Method Selector (Wallet vs Paystack) */}
-              <div className="space-y-2">
+              {/* Payment Method Selector (Paystack pre-selected Blue, Wallet Emerald Green) */}
+              <div className="space-y-2.5">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[#4F5D78] dark:text-[#8F9EBC]">
                   Payment Method
                 </p>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPaymentMethod("wallet");
-                      setModalError(null);
-                    }}
-                    className={`flex flex-col items-start rounded-xl border px-3 py-2.5 text-left transition cursor-pointer ${
-                      paymentMethod === "wallet"
-                        ? "border-[#1D4ED8] bg-[#1D4ED8]/10 text-[#1D4ED8] dark:border-[#3B82F6] dark:bg-[#3B82F6]/15 dark:text-[#60A5FA]"
-                        : "border-[#D8DFEE] dark:border-[#242E47] bg-[#F4F6FB] dark:bg-[#070A12] text-[#4F5D78] dark:text-[#8F9EBC]"
-                    }`}
-                  >
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold">
-                      <Wallet className="h-3.5 w-3.5" /> Wallet Balance
+                {/* Option 1: Paystack / Gateway (Blue, Default) */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPaymentMethod("gateway");
+                    setModalError(null);
+                  }}
+                  className={`w-full flex items-center justify-between gap-3 rounded-xl border-2 px-4 py-3.5 text-left transition cursor-pointer ${
+                    paymentMethod === "gateway"
+                      ? "border-[#1D4ED8] bg-[#1D4ED8]/10 text-[#0B1220] shadow-sm dark:border-[#3B82F6] dark:bg-[#3B82F6]/15 dark:text-[#F4F6FB]"
+                      : "border-[#D8DFEE] dark:border-[#242E47] bg-[#F4F6FB] dark:bg-[#070A12] text-[#0B1220] dark:text-[#F4F6FB] hover:border-[#1D4ED8]/50"
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
+                        paymentMethod === "gateway"
+                          ? "bg-[#1D4ED8] text-white dark:bg-[#3B82F6]"
+                          : "bg-[#1D4ED8]/10 text-[#1D4ED8] dark:bg-[#3B82F6]/15 dark:text-[#60A5FA]"
+                      }`}
+                    >
+                      <CreditCard className="h-4 w-4" />
                     </span>
-                    <span className="mt-0.5 text-[10px] font-mono opacity-85">
-                      {walletBalance !== null ? formatGHS(walletBalance) : "Loading..."}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPaymentMethod("gateway");
-                      setModalError(null);
-                    }}
-                    className={`flex flex-col items-start rounded-xl border px-3 py-2.5 text-left transition cursor-pointer ${
+                    <div className="min-w-0">
+                      <span className="flex items-center gap-1.5 text-sm font-bold">
+                        {gatewayName}
+                        <span className="rounded-full bg-[#1D4ED8]/15 text-[#1D4ED8] dark:bg-[#3B82F6]/20 dark:text-[#60A5FA] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider">
+                          Default
+                        </span>
+                      </span>
+                      <span className="block text-[11px] text-[#4F5D78] dark:text-[#8F9EBC]">
+                        {paymentConfig.ordersEnabled
+                          ? paymentConfig.feePercent > 0
+                            ? `MoMo & Card · +${paymentConfig.feePercent}% fee`
+                            : "MoMo & Card · Instant Checkout"
+                          : "Currently disabled"}
+                      </span>
+                    </div>
+                  </div>
+                  <span
+                    className={`h-4 w-4 shrink-0 rounded-full border-2 flex items-center justify-center ${
                       paymentMethod === "gateway"
-                        ? "border-[#1D4ED8] bg-[#1D4ED8]/10 text-[#1D4ED8] dark:border-[#3B82F6] dark:bg-[#3B82F6]/15 dark:text-[#60A5FA]"
-                        : "border-[#D8DFEE] dark:border-[#242E47] bg-[#F4F6FB] dark:bg-[#070A12] text-[#4F5D78] dark:text-[#8F9EBC]"
+                        ? "border-[#1D4ED8] dark:border-[#3B82F6]"
+                        : "border-slate-300 dark:border-slate-600"
                     }`}
                   >
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold">
-                      <CreditCard className="h-3.5 w-3.5" /> {gatewayName}
+                    {paymentMethod === "gateway" && (
+                      <span className="h-2 w-2 rounded-full bg-[#1D4ED8] dark:bg-[#3B82F6]" />
+                    )}
+                  </span>
+                </button>
+
+                {/* Option 2: Wallet Balance (Emerald Green) */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPaymentMethod("wallet");
+                    setModalError(null);
+                  }}
+                  className={`w-full flex items-center justify-between gap-3 rounded-xl border-2 px-4 py-3 text-left transition cursor-pointer ${
+                    paymentMethod === "wallet"
+                      ? "border-emerald-600 bg-emerald-600/10 text-[#0B1220] shadow-sm dark:border-emerald-500 dark:bg-emerald-500/15 dark:text-[#F4F6FB]"
+                      : "border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/60 dark:bg-emerald-950/25 text-[#0B1220] dark:text-[#F4F6FB] hover:border-emerald-500"
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
+                        paymentMethod === "wallet"
+                          ? "bg-emerald-600 text-white dark:bg-emerald-500"
+                          : "bg-emerald-600/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400"
+                      }`}
+                    >
+                      <Wallet className="h-4 w-4" />
                     </span>
-                    <span className="mt-0.5 text-[10px] font-mono opacity-85">
-                      {paymentConfig.ordersEnabled
-                        ? paymentConfig.feePercent > 0
-                          ? `+${paymentConfig.feePercent}% fee`
-                          : "Online MoMo"
-                        : "Disabled"}
-                    </span>
-                  </button>
-                </div>
+                    <div className="min-w-0">
+                      <span className="block text-sm font-bold text-emerald-800 dark:text-emerald-300">
+                        Wallet Balance
+                      </span>
+                      <span className="block text-[11px] font-mono text-emerald-700/80 dark:text-emerald-400/80">
+                        {walletBalance !== null ? `${formatGHS(walletBalance)} · 0% fee` : "Loading..."}
+                      </span>
+                    </div>
+                  </div>
+                  <span
+                    className={`h-4 w-4 shrink-0 rounded-full border-2 flex items-center justify-center ${
+                      paymentMethod === "wallet"
+                        ? "border-emerald-600 dark:border-emerald-500"
+                        : "border-emerald-300 dark:border-emerald-700"
+                    }`}
+                  >
+                    {paymentMethod === "wallet" && (
+                      <span className="h-2 w-2 rounded-full bg-emerald-600 dark:bg-emerald-500" />
+                    )}
+                  </span>
+                </button>
               </div>
 
               {/* Price & Fee Summary */}
@@ -1334,49 +1386,98 @@ export default function BuyNowPage() {
 
             {cart.length > 0 && (
               <div className="p-4 border-t border-[#D8DFEE] dark:border-[#242E47] space-y-3">
-                {/* Payment Method Switcher: Wallet vs Paystack/Moolre */}
-                <div className="space-y-1.5">
+                {/* Payment Method Switcher: Paystack (Blue, Default) & Wallet (Emerald) */}
+                <div className="space-y-2">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
                     Payment Method
                   </p>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setPaymentMethod("wallet")}
-                      className={`flex flex-col items-start rounded-xl border px-3 py-2 text-left transition cursor-pointer ${
-                        paymentMethod === "wallet"
-                          ? "border-emerald-600 bg-emerald-50/70 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                          : "border-[#D8DFEE] dark:border-[#242E47] bg-white dark:bg-[#161D31] text-slate-600 dark:text-slate-300"
-                      }`}
-                    >
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold">
-                        <Wallet className="h-3.5 w-3.5" /> Wallet
+                  <button
+                    type="button"
+                    onClick={() => setPaymentMethod("gateway")}
+                    className={`w-full flex items-center justify-between gap-2.5 rounded-xl border-2 px-3.5 py-2.5 text-left transition cursor-pointer ${
+                      paymentMethod === "gateway"
+                        ? "border-[#1D4ED8] bg-[#1D4ED8]/10 text-[#0B1220] dark:border-[#3B82F6] dark:bg-[#3B82F6]/15 dark:text-[#F4F6FB] shadow-sm"
+                        : "border-[#D8DFEE] dark:border-[#242E47] bg-white dark:bg-[#161D31] text-slate-700 dark:text-slate-200 hover:border-[#1D4ED8]/50"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+                          paymentMethod === "gateway"
+                            ? "bg-[#1D4ED8] text-white dark:bg-[#3B82F6]"
+                            : "bg-[#1D4ED8]/10 text-[#1D4ED8] dark:bg-[#3B82F6]/15 dark:text-[#60A5FA]"
+                        }`}
+                      >
+                        <CreditCard className="h-4 w-4" />
                       </span>
-                      <span className="text-[10px] font-mono opacity-80">
-                        {walletBalance !== null ? formatGHS(walletBalance) : "0% fee"}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setPaymentMethod("gateway")}
-                      className={`flex flex-col items-start rounded-xl border px-3 py-2 text-left transition cursor-pointer ${
+                      <div className="min-w-0">
+                        <span className="flex items-center gap-1.5 text-xs font-bold">
+                          {gatewayName}
+                          <span className="rounded-full bg-[#1D4ED8]/15 text-[#1D4ED8] dark:bg-[#3B82F6]/20 dark:text-[#60A5FA] px-1.5 py-0.5 text-[9px] font-bold uppercase">
+                            Default
+                          </span>
+                        </span>
+                        <span className="block text-[10px] font-mono text-[#4F5D78] dark:text-[#8F9EBC]">
+                          {paymentConfig.ordersEnabled
+                            ? paymentConfig.feePercent > 0
+                              ? `MoMo & Card · +${paymentConfig.feePercent}% fee`
+                              : "Instant online checkout"
+                            : "Disabled"}
+                        </span>
+                      </div>
+                    </div>
+                    <span
+                      className={`h-4 w-4 shrink-0 rounded-full border-2 flex items-center justify-center ${
                         paymentMethod === "gateway"
-                          ? "border-emerald-600 bg-emerald-50/70 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                          : "border-[#D8DFEE] dark:border-[#242E47] bg-white dark:bg-[#161D31] text-slate-600 dark:text-slate-300"
+                          ? "border-[#1D4ED8] dark:border-[#3B82F6]"
+                          : "border-slate-300 dark:border-slate-600"
                       }`}
                     >
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold">
-                        <CreditCard className="h-3.5 w-3.5" /> {gatewayName}
+                      {paymentMethod === "gateway" && (
+                        <span className="h-2 w-2 rounded-full bg-[#1D4ED8] dark:bg-[#3B82F6]" />
+                      )}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPaymentMethod("wallet")}
+                    className={`w-full flex items-center justify-between gap-2.5 rounded-xl border-2 px-3.5 py-2.5 text-left transition cursor-pointer ${
+                      paymentMethod === "wallet"
+                        ? "border-emerald-600 bg-emerald-600/10 text-[#0B1220] dark:border-emerald-500 dark:bg-emerald-500/15 dark:text-[#F4F6FB] shadow-sm"
+                        : "border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/60 dark:bg-emerald-950/25 text-[#0B1220] dark:text-[#F4F6FB] hover:border-emerald-500"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+                          paymentMethod === "wallet"
+                            ? "bg-emerald-600 text-white dark:bg-emerald-500"
+                            : "bg-emerald-600/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400"
+                        }`}
+                      >
+                        <Wallet className="h-4 w-4" />
                       </span>
-                      <span className="text-[10px] font-mono opacity-80">
-                        {paymentConfig.ordersEnabled
-                          ? paymentConfig.feePercent > 0
-                            ? `+${paymentConfig.feePercent}% fee`
-                            : "Online MoMo"
-                          : "Disabled"}
-                      </span>
-                    </button>
-                  </div>
+                      <div className="min-w-0">
+                        <span className="block text-xs font-bold text-emerald-800 dark:text-emerald-300">
+                          Wallet Balance
+                        </span>
+                        <span className="block text-[10px] font-mono text-emerald-700/80 dark:text-emerald-400/80">
+                          {walletBalance !== null ? `${formatGHS(walletBalance)} · 0% fee` : "0% fee"}
+                        </span>
+                      </div>
+                    </div>
+                    <span
+                      className={`h-4 w-4 shrink-0 rounded-full border-2 flex items-center justify-center ${
+                        paymentMethod === "wallet"
+                          ? "border-emerald-600 dark:border-emerald-500"
+                          : "border-emerald-300 dark:border-emerald-700"
+                      }`}
+                    >
+                      {paymentMethod === "wallet" && (
+                        <span className="h-2 w-2 rounded-full bg-emerald-600 dark:bg-emerald-500" />
+                      )}
+                    </span>
+                  </button>
                 </div>
 
                 <div className="space-y-1.5 rounded-lg border border-[#D8DFEE] dark:border-[#242E47] bg-[#F4F6FB] dark:bg-[#161D31] p-3 text-xs">
